@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador 3D de Calhas e Orçamento — Ferrominas</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Calha3D — Gerador &amp; Orçamento</h1>
+      <span class="badge">Bobina Galvanizada &bull; Dobradeira 6m</span>
+    </div>
+    <div class="command-bar">
+      <input
+        type="text"
+        id="cmdInput"
+        value="7m | 20-30-15-5 | tampas:AB | saida:1x100"
+        placeholder="Ex: 7m | 20-30-15-5 | tampas:AB | saida:1x100"
+        aria-label="Comando da calha"
+      />
+      <button id="btnGerar" class="btn primary">Atualizar 3D</button>
+      <button id="btnExportar" class="btn success">Exportar PNG</button>
+    </div>
+  </header>
+
+  <section class="presets-bar">
+    <span class="presets-label">Exemplos rápidos:</span>
+    <button class="preset-chip" data-cmd="7m | 20-30-15-5 | tampas:AB | saida:1x100">
+      Modelo Lafaete (7m, tampas AB, 1x100)
+    </button>
+    <button class="preset-chip" data-cmd="4.5m | 20-30-15-5 | queda:25 | tampas:A | saida:1x100">
+      Com queda (20&rarr;25cm, tampa A)
+    </button>
+    <button class="preset-chip" data-cmd="9m | 15-25-15-5d | tampas:AB | saida:2x100">
+      9m (2 peças, aba p/ dentro, 2x100)
+    </button>
+    <button class="preset-chip" data-cmd="5m | 15-25-15 | semtampa | saida:1x75">
+      Aberta sem tampa (5m, 1x75)
+    </button>
+  </section>
+
+  <main class="workspace">
+    <!-- Painel 3D -->
+    <div class="viewer-panel">
+      <div class="viewer-toolbar">
+        <div class="cam-buttons">
+          <button class="btn small" data-view="iso">Perspectiva</button>
+          <button class="btn small" data-view="ladoA">Perfil Lado A</button>
+          <button class="btn small" data-view="ladoB">Perfil Lado B</button>
+          <button class="btn small" data-view="top">Vista Superior</button>
+        </div>
+        <div class="toggle-options">
+          <label><input type="checkbox" id="chkCotas" checked /> Mostrar cotas</label>
+          <label><input type="checkbox" id="chkArestas" checked /> Contorno preto</label>
+        </div>
+      </div>
+
+      <div id="canvasWrapper" class="canvas-wrapper">
+        <canvas id="threeCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+
+      <div class="syntax-help">
+        <strong>Sintaxe rápida:</strong>
+        <code>7m</code> (comprimento) &bull;
+        <code>20-30-15-5</code> (esq-fundo-dir-aba em cm; use <code>5d</code> p/ aba dentro) &bull;
+        <code>queda:25</code> (altura final da parede esq. em cm) &bull;
+        <code>tampas:AB</code> / <code>A</code> / <code>B</code> / <code>nenhuma</code> &bull;
+        <code>saida:1x100</code> (75, 100 ou 150)
+      </div>
+    </div>
+
+    <!-- Painel de Orçamento -->
+    <aside class="quote-panel">
+      <div class="quote-header">
+        <h2>Resumo Técnico &amp; Orçamento</h2>
+        <span id="statusBadge" class="status-ok">Bobina compatível</span>
+      </div>
+
+      <div id="alertBox" class="alert-box hidden"></div>
+
+      <div class="summary-cards">
+        <div class="card">
+          <span class="card-label">Peças ao cliente</span>
+          <strong id="infoPecas">2x 3,50 m</strong>
+        </div>
+        <div class="card">
+          <span class="card-label">Desenvolvimento</span>
+          <strong id="infoDesenv">70 cm</strong>
+        </div>
+        <div class="card">
+          <span class="card-label">Bobina + Tampas</span>
+          <strong id="infoMetragem">7,50 m</strong>
+        </div>
+      </div>
+
+      <div class="extra-controls">
+        <label>
+          Parafusos 4,2x13 (emendas/tampas):
+          <input type="number" id="inputParaf13" min="0" step="1" value="40" />
+        </label>
+        <label>
+          Frete (R$):
+          <input type="number" id="inputFrete" min="0" step="1" value="10" />
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table id="orcamentoTable">
+          <thead>
+            <tr>
+              <th>Cód.</th>
+              <th>Descrição</th>
+              <th>Qtde</th>
+              <th>Unit.</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="orcamentoBody"></tbody>
+        </table>
+      </div>
+
+      <div class="totals-box">
+        <div class="total-row">
+          <span>Subtotal Produtos:</span>
+          <strong id="subtotalProdutos">R$ 0,00</strong>
+        </div>
+        <div class="total-row">
+          <span>Frete:</span>
+          <strong id="valorFrete">R$ 10,00</strong>
+        </div>
+        <div class="total-row grand-total">
+          <span>Total Estimado:</span>
+          <strong id="totalGeral">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <button id="btnCopiarTexto" class="btn outline full">
+        Copiar resumo do orçamento (WhatsApp)
+      </button>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
