@@ -5,14 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calha3D — Gerador e Orçamento (Ferrominas)</title>
   <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +13,7 @@
       <span class="badge">Medidas em metros &bull; Dobradeira 6m</span>
     </div>
     <div class="top-actions">
+      <button type="button" id="btnTesteJS" class="btn small">Teste JS (Alert)</button>
       <button type="button" id="btnPresetLafaete" class="btn small">Exemplo 7m (Lafaete)</button>
       <button type="button" id="btnPresetQueda" class="btn small">Exemplo com queda (Lado B)</button>
       <button type="button" id="btnCopiarLadoA" class="btn small">Copiar Lado A &rarr; B</button>
@@ -264,6 +257,8 @@
     </aside>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
