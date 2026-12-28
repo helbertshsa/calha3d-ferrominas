@@ -5,16 +5,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // 1. TABELA DE MATERIAIS (FERROMINAS)
 // ==========================================
 const BOBINAS = [
-  { larguraCm: 20, codigo: "001924", desc: "BOBINA GALVANIZADA 0,20 CM (#0,40) 0,6KG/MT", preco: 12.50 },
-  { larguraCm: 25, codigo: "002716", desc: "BOBINA GALVANIZADA 0,25 CM - 0,38 (0,95 KG/MT)", preco: 13.90 },
-  { larguraCm: 30, codigo: "002156", desc: "BOBINA GALVANIZADA 0,30 CM 0,38MM (0,9KG/MT)", preco: 16.50 },
-  { larguraCm: 40, codigo: "001386", desc: "BOBINA GALVANIZADA 0,40CM #0,40mm (1,3 KG/MT)", preco: 22.60 },
-  { larguraCm: 50, codigo: "002637", desc: "BOBINA GALVANIZADA 0,50 CM - 0,40 (1,50 KG)", preco: 28.20 },
-  { larguraCm: 60, codigo: "001650", desc: "BOBINA GALVANIZADA 0,60CM # 0,40mm (1,9KG/M)", preco: 35.20 },
-  { larguraCm: 70, codigo: "002301", desc: "BOBINA GALVANIZADA 0,70 CM 0,40 (2,66KG/MT)", preco: 39.90 },
-  { larguraCm: 80, codigo: "002300", desc: "BOBINA GALVANIZADA 0,80CM 0,40mm (2,4KG/MT)", preco: 42.60 },
-  { larguraCm: 100, codigo: "001703", desc: "BOBINA GALVANIZADA 1 MT 0,40 (3,1KG/MT)", preco: 52.90 },
-  { larguraCm: 120, codigo: "033683", desc: "BOBINA GALVANIZADA 1,20 CM 0,43", preco: 59.80 }
+  { larguraM: 0.20, codigo: "001924", desc: "BOBINA GALVANIZADA 0,20 CM (#0,40) 0,6KG/MT", preco: 12.50 },
+  { larguraM: 0.25, codigo: "002716", desc: "BOBINA GALVANIZADA 0,25 CM - 0,38 (0,95 KG/MT)", preco: 13.90 },
+  { larguraM: 0.30, codigo: "002156", desc: "BOBINA GALVANIZADA 0,30 CM 0,38MM (0,9KG/MT)", preco: 16.50 },
+  { larguraM: 0.40, codigo: "001386", desc: "BOBINA GALVANIZADA 0,40CM #0,40mm (1,3 KG/MT)", preco: 22.60 },
+  { larguraM: 0.50, codigo: "002637", desc: "BOBINA GALVANIZADA 0,50 CM - 0,40 (1,50 KG)", preco: 28.20 },
+  { larguraM: 0.60, codigo: "001650", desc: "BOBINA GALVANIZADA 0,60CM # 0,40mm (1,9KG/M)", preco: 35.20 },
+  { larguraM: 0.70, codigo: "002301", desc: "BOBINA GALVANIZADA 0,70 CM 0,40 (2,66KG/MT)", preco: 39.90 },
+  { larguraM: 0.80, codigo: "002300", desc: "BOBINA GALVANIZADA 0,80CM 0,40mm (2,4KG/MT)", preco: 42.60 },
+  { larguraM: 1.00, codigo: "001703", desc: "BOBINA GALVANIZADA 1 MT 0,40 (3,1KG/MT)", preco: 52.90 },
+  { larguraM: 1.20, codigo: "033683", desc: "BOBINA GALVANIZADA 1,20 CM 0,43", preco: 59.80 }
 ];
 
 const SERVICOS_E_ACESSORIOS = {
@@ -30,117 +30,106 @@ const SERVICOS_E_ACESSORIOS = {
   }
 };
 
-// ==========================================
-// 2. PARSER DA LINHA DE COMANDO
-// ==========================================
-function parseComando(texto) {
-  const tokens = texto
-    .split("|")
-    .map((t) => t.trim())
-    .filter(Boolean);
+function lerNumOpcional(id, fallback) {
+  const raw = document.getElementById(id).value.trim();
+  if (raw === "") return fallback;
+  const val = parseFloat(raw);
+  return isNaN(val) ? fallback : val;
+}
 
-  const config = {
-    comprimentoM: 7.0,
-    paredeEsqCm: 20,
-    fundoCm: 30,
-    paredeDirCm: 15,
-    abaCm: 5,
-    abaParaDentro: false,
-    quedaParedeEsqCm: null, // Se definido, parede esquerda varia de paredeEsqCm (Lado A) até quedaParedeEsqCm (Lado B)
-    tampaA: true,
-    tampaB: true,
-    saidas: [] // { qtd, diametro }
-  };
-
-  tokens.forEach((tok, idx) => {
-    const lower = tok.toLowerCase();
-
-    // Token 0 ou termina com 'm': comprimento (ex: 7m, 4.5m, 3,5m)
-    if (idx === 0 || /^[\d.,]+\s*m$/i.test(lower)) {
-      const num = parseFloat(lower.replace("m", "").replace(",", "."));
-      if (!isNaN(num) && num > 0) config.comprimentoM = num;
-      return;
-    }
-
-    // Perfil de medidas: ex 20-30-15-5 ou 20-30-15-5d ou 15-25-15
-    if (/^[\d.,]+(-[\d.,]+[df]?){2,3}$/i.test(lower)) {
-      const partes = lower.split("-");
-      config.paredeEsqCm = parseFloat(partes[0].replace(",", ".")) || 20;
-      config.fundoCm = parseFloat(partes[1].replace(",", ".")) || 30;
-      config.paredeDirCm = parseFloat(partes[2].replace(",", ".")) || 15;
-      if (partes[3]) {
-        config.abaParaDentro = partes[3].endsWith("d");
-        config.abaCm = parseFloat(partes[3].replace(/[df]/g, "").replace(",", ".")) || 0;
-      } else {
-        config.abaCm = 0;
-      }
-      return;
-    }
-
-    // Queda: ex queda:25 ou queda:25cm
-    if (lower.startsWith("queda:")) {
-      const val = parseFloat(lower.replace("queda:", "").replace("cm", "").replace(",", "."));
-      if (!isNaN(val) && val > 0) config.quedaParedeEsqCm = val;
-      return;
-    }
-
-    // Tampas: tampas:AB, tampas:A, tampas:B, tampas:nenhuma, semtampa
-    if (lower === "semtampa" || lower === "aberta") {
-      config.tampaA = false;
-      config.tampaB = false;
-      return;
-    }
-    if (lower.startsWith("tampas:") || lower.startsWith("tampa:")) {
-      const val = lower.split(":")[1].trim();
-      if (val === "nenhuma" || val === "nao" || val === "0") {
-        config.tampaA = false;
-        config.tampaB = false;
-      } else {
-        config.tampaA = val.includes("a");
-        config.tampaB = val.includes("b");
-      }
-      return;
-    }
-
-    // Saída: saida:1x100, saida:2x75, saida:150
-    if (lower.startsWith("saida:") || lower.startsWith("saidas:")) {
-      const val = lower.split(":")[1].trim();
-      const match = val.match(/^(\d+)\s*x\s*(75|100|150)$/);
-      if (match) {
-        config.saidas.push({ qtd: parseInt(match[1], 10), diametro: parseInt(match[2], 10) });
-      } else if (["75", "100", "150"].includes(val)) {
-        config.saidas.push({ qtd: 1, diametro: parseInt(val, 10) });
-      }
-    }
-  });
-
-  return config;
+function lerSentidoOpcional(id, fallback) {
+  const val = document.getElementById(id).value;
+  return val === "igual" ? fallback : val;
 }
 
 // ==========================================
-// 3. MOTOR DE CÁLCULO DE MATERIAL E ORÇAMENTO
+// 2. LEITURA DOS CAMPOS EM METROS (LADO A E LADO B)
 // ==========================================
-function calcularProjeto(cfg, paraf13Qtd, freteValor) {
+function lerCampos() {
+  const comprimentoM = Math.max(0.2, parseFloat(document.getElementById("compM").value) || 7.0);
+
+  const abaEsqAM = Math.max(0, parseFloat(document.getElementById("abaEsqAM").value) || 0);
+  const sentidoAbaEsqA = document.getElementById("sentidoAbaEsqA").value;
+  const paredeEsqAM = Math.max(0.01, parseFloat(document.getElementById("esqAM").value) || 0.20);
+  const fundoAM = Math.max(0.05, parseFloat(document.getElementById("fundoAM").value) || 0.30);
+  const paredeDirAM = Math.max(0.01, parseFloat(document.getElementById("dirAM").value) || 0.15);
+  const abaDirAM = Math.max(0, parseFloat(document.getElementById("abaDirAM").value) || 0);
+  const sentidoAbaDirA = document.getElementById("sentidoAbaDirA").value;
+
+  const abaEsqBM = Math.max(0, lerNumOpcional("abaEsqBM", abaEsqAM));
+  const sentidoAbaEsqB = lerSentidoOpcional("sentidoAbaEsqB", sentidoAbaEsqA);
+  const paredeEsqBM = Math.max(0.01, lerNumOpcional("esqBM", paredeEsqAM));
+  const fundoBM = Math.max(0.05, lerNumOpcional("fundoBM", fundoAM));
+  const paredeDirBM = Math.max(0.01, lerNumOpcional("dirBM", paredeDirAM));
+  const abaDirBM = Math.max(0, lerNumOpcional("abaDirBM", abaDirAM));
+  const sentidoAbaDirB = lerSentidoOpcional("sentidoAbaDirB", sentidoAbaDirA);
+
+  const tampasSel = document.getElementById("tampasSel").value;
+  const tampaA = tampasSel === "AB" || tampasSel === "A";
+  const tampaB = tampasSel === "AB" || tampasSel === "B";
+
+  const diam = parseInt(document.getElementById("saidaDiam").value, 10) || 0;
+  const qtdSaida = Math.max(0, parseInt(document.getElementById("saidaQtd").value, 10) || 0);
+  const saidas = diam > 0 && qtdSaida > 0 ? [{ qtd: qtdSaida, diametro: diam }] : [];
+
+  const paraf13Qtd = Math.max(0, parseInt(document.getElementById("inputParaf13").value, 10) || 0);
+  const freteValor = Math.max(0, parseFloat(document.getElementById("inputFrete").value) || 0);
+
+  return {
+    comprimentoM,
+    ladoA: {
+      abaEsqM: abaEsqAM,
+      sentidoEsq: sentidoAbaEsqA,
+      paredeEsqM: paredeEsqAM,
+      fundoM: fundoAM,
+      paredeDirM: paredeDirAM,
+      abaDirM: abaDirAM,
+      sentidoDir: sentidoAbaDirA
+    },
+    ladoB: {
+      abaEsqM: abaEsqBM,
+      sentidoEsq: sentidoAbaEsqB,
+      paredeEsqM: paredeEsqBM,
+      fundoM: fundoBM,
+      paredeDirM: paredeDirBM,
+      abaDirM: abaDirBM,
+      sentidoDir: sentidoAbaDirB
+    },
+    tampaA,
+    tampaB,
+    saidas,
+    paraf13Qtd,
+    freteValor
+  };
+}
+
+// ==========================================
+// 3. CÁLCULO DE MATERIAL E ORÇAMENTO
+// ==========================================
+function calcularProjeto(cfg) {
+  const a = cfg.ladoA;
+  const b = cfg.ladoB;
+
   const temQueda =
-    cfg.quedaParedeEsqCm !== null &&
-    Math.abs(cfg.quedaParedeEsqCm - cfg.paredeEsqCm) > 0.01;
+    Math.abs(b.abaEsqM - a.abaEsqM) > 0.001 ||
+    Math.abs(b.paredeEsqM - a.paredeEsqM) > 0.001 ||
+    Math.abs(b.fundoM - a.fundoM) > 0.001 ||
+    Math.abs(b.paredeDirM - a.paredeDirM) > 0.001 ||
+    Math.abs(b.abaDirM - a.abaDirM) > 0.001 ||
+    b.sentidoEsq !== a.sentidoEsq ||
+    b.sentidoDir !== a.sentidoDir;
 
-  const hEsqA = cfg.paredeEsqCm;
-  const hEsqB = temQueda ? cfg.quedaParedeEsqCm : cfg.paredeEsqCm;
-  const maxParedeEsq = Math.max(hEsqA, hEsqB);
+  const desenvA = a.abaEsqM + a.paredeEsqM + a.fundoM + a.paredeDirM + a.abaDirM;
+  const desenvB = b.abaEsqM + b.paredeEsqM + b.fundoM + b.paredeDirM + b.abaDirM;
+  const desenvolvimentoM = Math.round(Math.max(desenvA, desenvB) * 100) / 100;
 
-  // Soma das dobras (largura necessária da bobina)
-  const desenvolvimentoCm = Math.round((maxParedeEsq + cfg.fundoCm + cfg.paredeDirCm + cfg.abaCm) * 10) / 10;
-
-  // Encontra bobina exata ou imediatamente superior (aviso se não bater exato)
-  const bobinaExata = BOBINAS.find((b) => Math.abs(b.larguraCm - desenvolvimentoCm) < 0.05);
+  const bobinaExata = BOBINAS.find((bob) => Math.abs(bob.larguraM - desenvolvimentoM) < 0.005);
   const bobinaEscolhida =
-    bobinaExata || BOBINAS.find((b) => b.larguraCm >= desenvolvimentoCm) || BOBINAS[BOBINAS.length - 1];
+    bobinaExata || BOBINAS.find((bob) => bob.larguraM >= desenvolvimentoM) || BOBINAS[BOBINAS.length - 1];
 
-  // Limite da dobradeira: 6,00 m contando comprimento + tampas + transpasses
-  const alturaTampaACm = cfg.tampaA ? Math.max(hEsqA, cfg.paredeDirCm) : 0;
-  const alturaTampaBCm = cfg.tampaB ? Math.max(hEsqB, cfg.paredeDirCm) : 0;
-  const somaTampasM = (alturaTampaACm + alturaTampaBCm) / 100;
+  const alturaTampaAM = cfg.tampaA ? Math.max(a.paredeEsqM, a.paredeDirM) : 0;
+  const alturaTampaBM = cfg.tampaB ? Math.max(b.paredeEsqM, b.paredeDirM) : 0;
+  const somaTampasM = alturaTampaAM + alturaTampaBM;
 
   let numPecas = 1;
   while (true) {
@@ -154,16 +143,16 @@ function calcularProjeto(cfg, paraf13Qtd, freteValor) {
   const transpassesM = (numPecas - 1) * 0.10;
   const metragemTotalBobina = Math.round((cfg.comprimentoM + somaTampasM + transpassesM) * 100) / 100;
 
-  // Monta itens do orçamento
-  const itens = [];
-  itens.push({
-    codigo: bobinaEscolhida.codigo,
-    desc: bobinaEscolhida.desc,
-    qtd: metragemTotalBobina,
-    un: "MT",
-    unit: bobinaEscolhida.preco,
-    total: metragemTotalBobina * bobinaEscolhida.preco
-  });
+  const itens = [
+    {
+      codigo: bobinaEscolhida.codigo,
+      desc: bobinaEscolhida.desc,
+      qtd: metragemTotalBobina,
+      un: "MT",
+      unit: bobinaEscolhida.preco,
+      total: metragemTotalBobina * bobinaEscolhida.preco
+    }
+  ];
 
   const servicoDobra = temQueda ? SERVICOS_E_ACESSORIOS.dobraQueda : SERVICOS_E_ACESSORIOS.dobraSimples;
   itens.push({
@@ -175,7 +164,6 @@ function calcularProjeto(cfg, paraf13Qtd, freteValor) {
     total: metragemTotalBobina * servicoDobra.preco
   });
 
-  // Saídas e parafusos 4,2x19
   let totalParaf19 = 0;
   cfg.saidas.forEach((s) => {
     const luva = SERVICOS_E_ACESSORIOS.luvas[s.diametro];
@@ -203,20 +191,18 @@ function calcularProjeto(cfg, paraf13Qtd, freteValor) {
     });
   }
 
-  if (paraf13Qtd > 0) {
+  if (cfg.paraf13Qtd > 0) {
     itens.push({
       codigo: SERVICOS_E_ACESSORIOS.paraf13.codigo,
       desc: SERVICOS_E_ACESSORIOS.paraf13.desc,
-      qtd: paraf13Qtd,
+      qtd: cfg.paraf13Qtd,
       un: "UN",
       unit: SERVICOS_E_ACESSORIOS.paraf13.preco,
-      total: paraf13Qtd * SERVICOS_E_ACESSORIOS.paraf13.preco
+      total: cfg.paraf13Qtd * SERVICOS_E_ACESSORIOS.paraf13.preco
     });
   }
 
-  // PU 40 vai incluído sempre que houver tampa ou saída
-  const precisaPU = cfg.tampaA || cfg.tampaB || cfg.saidas.length > 0;
-  if (precisaPU) {
+  if (cfg.tampaA || cfg.tampaB || cfg.saidas.length > 0) {
     itens.push({
       codigo: SERVICOS_E_ACESSORIOS.pu40.codigo,
       desc: SERVICOS_E_ACESSORIOS.pu40.desc,
@@ -228,21 +214,18 @@ function calcularProjeto(cfg, paraf13Qtd, freteValor) {
   }
 
   const subtotalProdutos = itens.reduce((acc, item) => acc + item.total, 0);
-  const totalGeral = subtotalProdutos + freteValor;
+  const totalGeral = subtotalProdutos + cfg.freteValor;
 
-  // Alertas de validação de bobina
   let alerta = null;
-  if (desenvolvimentoCm > 120) {
-    alerta = `A soma das dobras deu ${desenvolvimentoCm} cm, acima da maior bobina disponível (120 cm).`;
+  if (desenvolvimentoM > 1.20) {
+    alerta = `Soma das dobras ${desenvolvimentoM.toFixed(2).replace(".", ",")} m acima da bobina máxima (1,20 m).`;
   } else if (!bobinaExata) {
-    alerta = `Soma das dobras = ${desenvolvimentoCm} cm. Não há bobina exata nesse tamanho; selecionada a de ${bobinaEscolhida.larguraCm} cm (sobra de ${(bobinaEscolhida.larguraCm - desenvolvimentoCm).toFixed(1)} cm).`;
+    alerta = `Soma das dobras = ${desenvolvimentoM.toFixed(2).replace(".", ",")} m. Selecionada bobina de ${bobinaEscolhida.larguraM.toFixed(2).replace(".", ",")} m.`;
   }
 
   return {
     temQueda,
-    hEsqA,
-    hEsqB,
-    desenvolvimentoCm,
+    desenvolvimentoM,
     bobinaExata: Boolean(bobinaExata),
     bobinaEscolhida,
     numPecas,
@@ -250,98 +233,80 @@ function calcularProjeto(cfg, paraf13Qtd, freteValor) {
     metragemTotalBobina,
     itens,
     subtotalProdutos,
-    freteValor,
     totalGeral,
     alerta
   };
 }
 
 // ==========================================
-// 4. VISUALIZADOR 3D (THREE.JS + COTAS 2D)
+// 4. THREE.JS + OVERLAY 2D
 // ==========================================
 const threeCanvas = document.getElementById("threeCanvas");
 const overlayCanvas = document.getElementById("overlayCanvas");
 const ctx2d = overlayCanvas.getContext("2d");
+const fallbackBox = document.getElementById("fallbackBox");
 
-const renderer = new THREE.WebGLRenderer({
-  canvas: threeCanvas,
-  antialias: true,
-  preserveDrawingBuffer: true
-});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setClearColor(0xffffff, 1);
+let renderer = null;
+let scene = null;
+let camera = null;
+let controls = null;
+let calhaGroup = null;
+let matChapa = null;
+let matLuva = null;
+let ancorasCotas = [];
+let webglOk = true;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xffffff);
+try {
+  renderer = new THREE.WebGLRenderer({
+    canvas: threeCanvas,
+    antialias: true,
+    preserveDrawingBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xffffff, 1);
 
-const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
-camera.position.set(1.35, 1.15, 2.35);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffffff);
 
-const controls = new OrbitControls(camera, threeCanvas);
-controls.enableDamping = true;
-controls.dampingFactor = 0.07;
+  camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
+  camera.position.set(1.35, 1.15, 2.35);
 
-// Iluminação estilo estúdio claro para destacar chapa galvanizada
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8c2cc, 1.25);
-scene.add(hemiLight);
+  controls = new OrbitControls(camera, threeCanvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
 
-const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.1);
-dirLight1.position.set(3, 5, 4);
-scene.add(dirLight1);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c2cc, 1.25));
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.1);
+  dirLight1.position.set(3, 5, 4);
+  scene.add(dirLight1);
 
-const dirLight2 = new THREE.DirectionalLight(0xdbeafe, 0.55);
-dirLight2.position.set(-4, 2, -3);
-scene.add(dirLight2);
+  const dirLight2 = new THREE.DirectionalLight(0xdbeafe, 0.55);
+  dirLight2.position.set(-4, 2, -3);
+  scene.add(dirLight2);
 
-// Textura procedural sutil de aço galvanizado
-function criarTexturaGalvanizada() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const g = c.getContext("2d");
-  g.fillStyle = "#c8cfd6";
-  g.fillRect(0, 0, 256, 256);
+  matChapa = new THREE.MeshStandardMaterial({
+    color: 0xd5dce3,
+    metalness: 0.35,
+    roughness: 0.48,
+    side: THREE.DoubleSide
+  });
 
-  for (let i = 0; i < 420; i++) {
-    const x = Math.random() * 256;
-    const y = Math.random() * 256;
-    const r = 4 + Math.random() * 14;
-    const shade = 185 + Math.floor(Math.random() * 38);
-    g.fillStyle = `rgba(${shade}, ${shade + 4}, ${shade + 8}, 0.28)`;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + r, y + r * 0.4);
-    g.lineTo(x + r * 0.3, y + r);
-    g.closePath();
-    g.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
+  matLuva = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    metalness: 0.1,
+    roughness: 0.4
+  });
+
+  calhaGroup = new THREE.Group();
+  scene.add(calhaGroup);
+} catch (err) {
+  webglOk = false;
+  fallbackBox.textContent = "Não foi possível iniciar o WebGL 3D neste navegador: " + err.message;
+  fallbackBox.classList.remove("hidden");
 }
 
-const matChapa = new THREE.MeshStandardMaterial({
-  map: criarTexturaGalvanizada(),
-  color: 0xd5dce3,
-  metalness: 0.42,
-  roughness: 0.48,
-  side: THREE.DoubleSide
-});
-
-const matLuva = new THREE.MeshStandardMaterial({
-  color: 0xe2e8f0,
-  metalness: 0.1,
-  roughness: 0.4
-});
-
-const calhaGroup = new THREE.Group();
-scene.add(calhaGroup);
-
-let ancorasCotas = []; // Pontos 3D projetados no canvas 2D
-
 function limparGrupo(grupo) {
+  if (!grupo) return;
   while (grupo.children.length > 0) {
     const obj = grupo.children[0];
     if (obj.geometry) obj.geometry.dispose();
@@ -349,111 +314,96 @@ function limparGrupo(grupo) {
   }
 }
 
-function adicionarFaceQuad(positions, p0, p1, p2, p3) {
-  positions.push(
-    p0.x, p0.y, p0.z,
-    p1.x, p1.y, p1.z,
-    p2.x, p2.y, p2.z,
-    p0.x, p0.y, p0.z,
-    p2.x, p2.y, p2.z,
-    p3.x, p3.y, p3.z
+function addQuad(pos, p0, p1, p2, p3) {
+  pos.push(
+    p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z,
+    p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, p3.x, p3.y, p3.z
   );
 }
 
-function criarMalhaPeca(cfg, hEsqIniM, hEsqFimM, compM, xOffset, mostrarArestas) {
+function pontosPerfil(lado, zPos) {
+  const halfW = lado.fundoM / 2;
+  const hEsq = lado.paredeEsqM;
+  const hDir = lado.paredeDirM;
+  const abaE = lado.abaEsqM;
+  const abaD = lado.abaDirM;
+
+  const pBotEsq = new THREE.Vector3(-halfW, 0, zPos);
+  const pTopEsq = new THREE.Vector3(-halfW, hEsq, zPos);
+  const pBotDir = new THREE.Vector3(halfW, 0, zPos);
+  const pTopDir = new THREE.Vector3(halfW, hDir, zPos);
+
+  const pAbaEsq =
+    abaE > 0.001
+      ? new THREE.Vector3(lado.sentidoEsq === "dentro" ? -halfW + abaE : -halfW - abaE, hEsq, zPos)
+      : pTopEsq.clone();
+
+  const pAbaDir =
+    abaD > 0.001
+      ? new THREE.Vector3(lado.sentidoDir === "dentro" ? halfW - abaD : halfW + abaD, hDir, zPos)
+      : pTopDir.clone();
+
+  return { pAbaEsq, pTopEsq, pBotEsq, pBotDir, pTopDir, pAbaDir, halfW, hEsq, hDir, abaE, abaD };
+}
+
+function criarMalhaPeca(ladoIni, ladoFim, compM, xOffset, mostrarArestas) {
   const pecaGroup = new THREE.Group();
   pecaGroup.position.x = xOffset;
 
-  const w = cfg.fundoCm / 100;
-  const hDir = cfg.paredeDirCm / 100;
-  const aba = cfg.abaCm / 100;
-  const halfW = w / 2;
-  const zA = compM / 2;   // Lado A (frente)
-  const zB = -compM / 2;  // Lado B (fundo)
-
-  // Pontos na extremidade A (z = +compM/2)
-  const aTopEsq = new THREE.Vector3(-halfW, hEsqIniM, zA);
-  const aBotEsq = new THREE.Vector3(-halfW, 0, zA);
-  const aBotDir = new THREE.Vector3(halfW, 0, zA);
-  const aTopDir = new THREE.Vector3(halfW, hDir, zA);
-  const abaDirX = cfg.abaParaDentro ? halfW - aba : halfW + aba;
-  const aAbaFim = new THREE.Vector3(abaDirX, hDir, zA);
-
-  // Pontos na extremidade B (z = -compM/2)
-  const bTopEsq = new THREE.Vector3(-halfW, hEsqFimM, zB);
-  const bBotEsq = new THREE.Vector3(-halfW, 0, zB);
-  const bBotDir = new THREE.Vector3(halfW, 0, zB);
-  const bTopDir = new THREE.Vector3(halfW, hDir, zB);
-  const bAbaFim = new THREE.Vector3(abaDirX, hDir, zB);
+  const zA = compM / 2;
+  const zB = -compM / 2;
+  const pA = pontosPerfil(ladoIni, zA);
+  const pB = pontosPerfil(ladoFim, zB);
 
   const pos = [];
-  // Parede esquerda
-  adicionarFaceQuad(pos, aTopEsq, aBotEsq, bBotEsq, bTopEsq);
-  // Fundo
-  adicionarFaceQuad(pos, aBotEsq, aBotDir, bBotDir, bBotEsq);
-  // Parede direita
-  adicionarFaceQuad(pos, aBotDir, aTopDir, bTopDir, bBotDir);
-  // Aba superior direita
-  if (aba > 0.001) {
-    adicionarFaceQuad(pos, aTopDir, aAbaFim, bAbaFim, bTopDir);
+  if (ladoIni.abaEsqM > 0.001 || ladoFim.abaEsqM > 0.001) {
+    addQuad(pos, pA.pAbaEsq, pA.pTopEsq, pB.pTopEsq, pB.pAbaEsq);
+  }
+  addQuad(pos, pA.pTopEsq, pA.pBotEsq, pB.pBotEsq, pB.pTopEsq);
+  addQuad(pos, pA.pBotEsq, pA.pBotDir, pB.pBotDir, pB.pBotEsq);
+  addQuad(pos, pA.pBotDir, pA.pTopDir, pB.pTopDir, pB.pBotDir);
+  if (ladoIni.abaDirM > 0.001 || ladoFim.abaDirM > 0.001) {
+    addQuad(pos, pA.pTopDir, pA.pAbaDir, pB.pAbaDir, pB.pTopDir);
   }
 
   const geom = new THREE.BufferGeometry();
   geom.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geom.computeVertexNormals();
-
-  const mesh = new THREE.Mesh(geom, matChapa);
-  pecaGroup.add(mesh);
+  pecaGroup.add(new THREE.Mesh(geom, matChapa));
 
   if (mostrarArestas) {
-    const edges = new THREE.EdgesGeometry(geom, 15);
-    const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({ color: 0x111827 })
+    pecaGroup.add(
+      new THREE.LineSegments(new THREE.EdgesGeometry(geom, 15), new THREE.LineBasicMaterial({ color: 0x111827 }))
     );
-    pecaGroup.add(line);
   }
 
-  return { pecaGroup, halfW, hDir, aba, zA, zB };
+  return { pecaGroup, pA, pB, zA, zB };
 }
 
-function adicionarTampa(pecaGroup, halfW, hEsqM, hDirM, zPos, mostrarArestas) {
+function adicionarTampa(pecaGroup, p, mostrarArestas) {
   const pos = [];
-  const p0 = new THREE.Vector3(-halfW, 0, zPos);
-  const p1 = new THREE.Vector3(halfW, 0, zPos);
-  const p2 = new THREE.Vector3(halfW, hDirM, zPos);
-  const p3 = new THREE.Vector3(-halfW, hEsqM, zPos);
-  adicionarFaceQuad(pos, p0, p1, p2, p3);
-
+  addQuad(pos, p.pBotEsq, p.pBotDir, p.pTopDir, p.pTopEsq);
   const geom = new THREE.BufferGeometry();
   geom.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geom.computeVertexNormals();
-
-  const mesh = new THREE.Mesh(geom, matChapa);
-  pecaGroup.add(mesh);
-
+  pecaGroup.add(new THREE.Mesh(geom, matChapa));
   if (mostrarArestas) {
-    const edges = new THREE.EdgesGeometry(geom, 15);
-    const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({ color: 0x111827 })
+    pecaGroup.add(
+      new THREE.LineSegments(new THREE.EdgesGeometry(geom, 15), new THREE.LineBasicMaterial({ color: 0x111827 }))
     );
-    pecaGroup.add(line);
   }
 }
 
-function adicionarLuvaVisual(pecaGroup, diametroMm, zPos, mostrarArestas) {
+function adicionarLuva(pecaGroup, diametroMm, zPos, mostrarArestas) {
   const raio = diametroMm / 1000 / 2;
   const altura = 0.08;
   const geom = new THREE.CylinderGeometry(raio, raio, altura, 24);
   const mesh = new THREE.Mesh(geom, matLuva);
   mesh.position.set(0, -altura / 2, zPos);
   pecaGroup.add(mesh);
-
   if (mostrarArestas) {
-    const edges = new THREE.EdgesGeometry(geom, 25);
     const line = new THREE.LineSegments(
-      edges,
+      new THREE.EdgesGeometry(geom, 25),
       new THREE.LineBasicMaterial({ color: 0x334155 })
     );
     line.position.copy(mesh.position);
@@ -461,120 +411,106 @@ function adicionarLuvaVisual(pecaGroup, diametroMm, zPos, mostrarArestas) {
   }
 }
 
+function interpolarLado(a, b, t) {
+  return {
+    abaEsqM: a.abaEsqM + (b.abaEsqM - a.abaEsqM) * t,
+    sentidoEsq: t < 0.5 ? a.sentidoEsq : b.sentidoEsq,
+    paredeEsqM: a.paredeEsqM + (b.paredeEsqM - a.paredeEsqM) * t,
+    fundoM: a.fundoM + (b.fundoM - a.fundoM) * t,
+    paredeDirM: a.paredeDirM + (b.paredeDirM - a.paredeDirM) * t,
+    abaDirM: a.abaDirM + (b.abaDirM - a.abaDirM) * t,
+    sentidoDir: t < 0.5 ? a.sentidoDir : b.sentidoDir
+  };
+}
+
+function ajustarCamera(vista, compPeca = 3.5) {
+  if (!webglOk) return;
+  const dist = Math.max(2.2, compPeca * 0.92);
+  controls.target.set(0, 0.1, 0);
+  if (vista === "iso") camera.position.set(dist * 0.45, dist * 0.48, dist * 0.95);
+  else if (vista === "ladoA") camera.position.set(0, 0.16, dist * 0.72);
+  else if (vista === "ladoB") camera.position.set(0, 0.16, -dist * 0.72);
+  else if (vista === "top") camera.position.set(0, dist * 1.15, 0.01);
+  controls.update();
+}
+
 function reconstruir3D(cfg, calc) {
+  if (!webglOk) return;
   limparGrupo(calhaGroup);
   ancorasCotas = [];
 
   const mostrarArestas = document.getElementById("chkArestas").checked;
   const n = calc.numPecas;
   const compPeca = calc.comprimentoPecaM;
-  const espacamentoX = (cfg.fundoCm + cfg.abaCm) / 100 + 0.32;
+  const maxLargura = Math.max(
+    cfg.ladoA.fundoM + cfg.ladoA.abaEsqM + cfg.ladoA.abaDirM,
+    cfg.ladoB.fundoM + cfg.ladoB.abaEsqM + cfg.ladoB.abaDirM
+  );
+  const espacamentoX = maxLargura + 0.34;
   const startX = -((n - 1) * espacamentoX) / 2;
 
-  const hEsqStart = calc.hEsqA / 100;
-  const hEsqEnd = calc.hEsqB / 100;
-
-  // Distribui saídas visualmente nas peças
   const listaSaidas = [];
   cfg.saidas.forEach((s) => {
     for (let i = 0; i < s.qtd; i++) listaSaidas.push(s.diametro);
   });
 
   for (let i = 0; i < n; i++) {
-    const t0 = i / n;
-    const t1 = (i + 1) / n;
-    const hIni = hEsqStart + (hEsqEnd - hEsqStart) * t0;
-    const hFim = hEsqStart + (hEsqEnd - hEsqStart) * t1;
+    const ladoIni = interpolarLado(cfg.ladoA, cfg.ladoB, i / n);
+    const ladoFim = interpolarLado(cfg.ladoA, cfg.ladoB, (i + 1) / n);
     const xOff = startX + i * espacamentoX;
 
-    const { pecaGroup, halfW, hDir, aba, zA, zB } = criarMalhaPeca(
-      cfg,
-      hIni,
-      hFim,
-      compPeca,
-      xOff,
-      mostrarArestas
-    );
+    const { pecaGroup, pA, pB, zA, zB } = criarMalhaPeca(ladoIni, ladoFim, compPeca, xOff, mostrarArestas);
 
-    // Tampa Lado A apenas na primeira peça (extremidade frontal)
-    if (i === 0 && cfg.tampaA) {
-      adicionarTampa(pecaGroup, halfW, hIni, hDir, zA, mostrarArestas);
-    }
+    if (i === 0 && cfg.tampaA) adicionarTampa(pecaGroup, pA, mostrarArestas);
+    if (i === n - 1 && cfg.tampaB) adicionarTampa(pecaGroup, pB, mostrarArestas);
 
-    // Tampa Lado B apenas na última peça (extremidade traseira)
-    if (i === n - 1 && cfg.tampaB) {
-      adicionarTampa(pecaGroup, halfW, hFim, hDir, zB, mostrarArestas);
-    }
-
-    // Luvas de saída
     if (listaSaidas.length > 0) {
-      if (i === 0 && listaSaidas[0]) {
-        adicionarLuvaVisual(pecaGroup, listaSaidas[0], zA - Math.min(0.25, compPeca * 0.2), mostrarArestas);
-      }
-      if (i === n - 1 && listaSaidas.length > 1) {
-        adicionarLuvaVisual(pecaGroup, listaSaidas[1], zB + Math.min(0.25, compPeca * 0.2), mostrarArestas);
-      }
+      if (i === 0 && listaSaidas[0]) adicionarLuva(pecaGroup, listaSaidas[0], zA - Math.min(0.25, compPeca * 0.2), mostrarArestas);
+      if (i === n - 1 && listaSaidas.length > 1) adicionarLuva(pecaGroup, listaSaidas[1], zB + Math.min(0.25, compPeca * 0.2), mostrarArestas);
     }
 
     calhaGroup.add(pecaGroup);
 
-    // Âncora de comprimento de cada peça
-    const compFmt = compPeca.toFixed(2).replace(".", ",") + " metros";
-    const ladoX = i === 0 ? -halfW : halfW + (cfg.abaParaDentro ? 0 : aba);
-    const offsetTextoX = i === 0 ? -0.26 : 0.26;
+    const ladoX = i === 0 ? -pA.halfW : pA.halfW;
     ancorasCotas.push({
       ponto3D: new THREE.Vector3(xOff + ladoX, 0.04, 0),
-      offset2D: { x: offsetTextoX * 140, y: 0 },
-      texto: compFmt,
+      offset2D: { x: i === 0 ? -38 : 38, y: 0 },
+      texto: `${compPeca.toFixed(2).replace(".", ",")} m`,
       tipo: "cota"
     });
 
-    // Etiquetas LADO A e LADO B + medidas do perfil
     if (i === 0) {
       ancorasCotas.push({
         ponto3D: new THREE.Vector3(xOff, 0, zA),
         offset2D: { x: 0, y: 36 },
-        texto: cfg.tampaA ? "LADO A (C/ TAMPA)" : "LADO A (ABERTO)",
+        texto: cfg.tampaA ? "LADO A (TAMPA)" : "LADO A (ABERTO)",
         tipo: "lado"
       });
-
       ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff - halfW, hIni / 2, zA),
+        ponto3D: new THREE.Vector3(xOff - pA.halfW, pA.hEsq / 2, zA),
         offset2D: { x: -58, y: 0 },
-        texto: `${calc.hEsqA} cm`,
+        texto: `${cfg.ladoA.paredeEsqM.toFixed(2).replace(".", ",")} m`,
         tipo: "medida"
       });
-
       ancorasCotas.push({
         ponto3D: new THREE.Vector3(xOff, 0, zA),
         offset2D: { x: -42, y: 18 },
-        texto: `${cfg.fundoCm} cm`,
+        texto: `${cfg.ladoA.fundoM.toFixed(2).replace(".", ",")} m`,
         tipo: "medida"
       });
-
       ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff + halfW, hDir / 2, zA),
+        ponto3D: new THREE.Vector3(xOff + pA.halfW, pA.hDir / 2, zA),
         offset2D: { x: 52, y: 6 },
-        texto: `${cfg.paredeDirCm} cm`,
+        texto: `${cfg.ladoA.paredeDirM.toFixed(2).replace(".", ",")} m`,
         tipo: "medida"
       });
-
-      if (cfg.abaCm > 0) {
-        const abaMidX = cfg.abaParaDentro ? halfW - aba / 2 : halfW + aba / 2;
-        ancorasCotas.push({
-          ponto3D: new THREE.Vector3(xOff + abaMidX, hDir, zA),
-          offset2D: { x: 45, y: -26 },
-          texto: `${cfg.abaCm} cm`,
-          tipo: "medida"
-        });
-      }
     }
 
     if (i === n - 1) {
-      const labelB = cfg.tampaB ? "LADO B (C/ TAMPA)" : "LADO B (ABERTO)";
-      const extraQueda = calc.temQueda ? ` • ${calc.hEsqB} cm` : "";
+      const labelB = cfg.tampaB ? "LADO B (TAMPA)" : "LADO B (ABERTO)";
+      const extraQueda = calc.temQueda ? ` • ${cfg.ladoB.paredeEsqM.toFixed(2).replace(".", ",")} m` : "";
       ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff, hFim, zB),
+        ponto3D: new THREE.Vector3(xOff, pB.hEsq, zB),
         offset2D: { x: 55, y: -28 },
         texto: labelB + extraQueda,
         tipo: "lado"
@@ -582,37 +518,19 @@ function reconstruir3D(cfg, calc) {
     }
   }
 
-  // Enquadra câmera automaticamente na primeira renderização ou mudança brusca
   ajustarCamera("iso", calc.comprimentoPecaM);
 }
 
-function ajustarCamera(vista, compPeca = 3.5) {
-  const dist = Math.max(2.2, compPeca * 0.92);
-  controls.target.set(0, 0.1, 0);
-
-  if (vista === "iso") {
-    camera.position.set(dist * 0.45, dist * 0.48, dist * 0.95);
-  } else if (vista === "ladoA") {
-    camera.position.set(0, 0.16, dist * 0.72);
-  } else if (vista === "ladoB") {
-    camera.position.set(0, 0.16, -dist * 0.72);
-  } else if (vista === "top") {
-    camera.position.set(0, dist * 1.15, 0.01);
-  }
-  controls.update();
-}
-
 function desenharOverlay2D() {
+  if (!webglOk) return;
   const w = overlayCanvas.width;
   const h = overlayCanvas.height;
   ctx2d.clearRect(0, 0, w, h);
-
   if (!document.getElementById("chkCotas").checked) return;
 
   const dpr = renderer.getPixelRatio();
   ctx2d.save();
   ctx2d.scale(dpr, dpr);
-
   const viewW = w / dpr;
   const viewH = h / dpr;
 
@@ -622,11 +540,9 @@ function desenharOverlay2D() {
 
     const sx = (proj.x * 0.5 + 0.5) * viewW;
     const sy = (-proj.y * 0.5 + 0.5) * viewH;
-
     const tx = sx + item.offset2D.x;
     const ty = sy + item.offset2D.y;
 
-    // Linha de chamada estilo SketchUp
     ctx2d.strokeStyle = "#334155";
     ctx2d.lineWidth = 1.1;
     ctx2d.beginPath();
@@ -634,22 +550,18 @@ function desenharOverlay2D() {
     ctx2d.lineTo(tx, ty);
     ctx2d.stroke();
 
-    // Ponto na peça
     ctx2d.fillStyle = "#111827";
     ctx2d.beginPath();
     ctx2d.arc(sx, sy, 2.5, 0, Math.PI * 2);
     ctx2d.fill();
 
-    // Texto com fundo branco limpo
     ctx2d.font = item.tipo === "lado" ? "bold 12px Segoe UI, sans-serif" : "600 12px Segoe UI, sans-serif";
     const metrics = ctx2d.measureText(item.texto);
-    const padX = 5;
-    const boxW = metrics.width + padX * 2;
+    const boxW = metrics.width + 10;
     const boxH = 18;
 
     ctx2d.fillStyle = item.tipo === "lado" ? "rgba(239, 246, 255, 0.94)" : "rgba(255, 255, 255, 0.92)";
     ctx2d.fillRect(tx - boxW / 2, ty - boxH / 2, boxW, boxH);
-
     if (item.tipo === "lado") {
       ctx2d.strokeStyle = "#93c5fd";
       ctx2d.strokeRect(tx - boxW / 2, ty - boxH / 2, boxW, boxH);
@@ -665,6 +577,7 @@ function desenharOverlay2D() {
 }
 
 function redimensionar() {
+  if (!webglOk) return;
   const wrapper = document.getElementById("canvasWrapper");
   const w = wrapper.clientWidth;
   const h = wrapper.clientHeight;
@@ -682,6 +595,7 @@ window.addEventListener("resize", redimensionar);
 
 function animar() {
   requestAnimationFrame(animar);
+  if (!webglOk) return;
   controls.update();
   renderer.render(scene, camera);
   desenharOverlay2D();
@@ -697,21 +611,16 @@ function formatarBRL(val) {
 }
 
 function atualizarTudo() {
-  const cmd = document.getElementById("cmdInput").value;
-  const paraf13 = parseInt(document.getElementById("inputParaf13").value, 10) || 0;
-  const frete = parseFloat(document.getElementById("inputFrete").value) || 0;
+  const cfg = lerCampos();
+  const calc = calcularProjeto(cfg);
 
-  const cfg = parseComando(cmd);
-  const calc = calcularProjeto(cfg, paraf13, frete);
-
-  // Atualiza cards
   document.getElementById("infoPecas").textContent =
     `${calc.numPecas}x ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")} m`;
-  document.getElementById("infoDesenv").textContent = `${calc.desenvolvimentoCm} cm`;
+  document.getElementById("infoDesenv").textContent =
+    `${calc.desenvolvimentoM.toFixed(2).replace(".", ",")} m`;
   document.getElementById("infoMetragem").textContent =
     `${calc.metragemTotalBobina.toFixed(2).replace(".", ",")} m`;
 
-  // Status e alertas
   const statusBadge = document.getElementById("statusBadge");
   const alertBox = document.getElementById("alertBox");
   if (calc.alerta) {
@@ -720,12 +629,11 @@ function atualizarTudo() {
     alertBox.textContent = calc.alerta;
     alertBox.classList.remove("hidden");
   } else {
-    statusBadge.textContent = `Bobina ${calc.bobinaEscolhida.larguraCm} cm OK`;
+    statusBadge.textContent = `Bobina ${calc.bobinaEscolhida.larguraM.toFixed(2).replace(".", ",")} m OK`;
     statusBadge.className = "status-ok";
     alertBox.classList.add("hidden");
   }
 
-  // Tabela de orçamento
   const tbody = document.getElementById("orcamentoBody");
   tbody.innerHTML = "";
   calc.itens.forEach((item) => {
@@ -741,33 +649,31 @@ function atualizarTudo() {
   });
 
   document.getElementById("subtotalProdutos").textContent = formatarBRL(calc.subtotalProdutos);
-  document.getElementById("valorFrete").textContent = formatarBRL(calc.freteValor);
+  document.getElementById("valorFrete").textContent = formatarBRL(cfg.freteValor);
   document.getElementById("totalGeral").textContent = formatarBRL(calc.totalGeral);
 
-  // Texto pronto para copiar
-  const linhasTexto = [
-    `*ORÇAMENTO CALHA GALVANIZADA*`,
-    `Peças: ${calc.numPecas}x de ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")}m (Total: ${cfg.comprimentoM.toFixed(2).replace(".", ",")}m)`,
-    `Corte/Dobras: ${calc.hEsqA}cm x ${cfg.fundoCm}cm x ${cfg.paredeDirCm}cm` +
-      (cfg.abaCm > 0 ? ` x ${cfg.abaCm}cm` : "") +
-      (calc.temQueda ? ` (queda até ${calc.hEsqB}cm)` : ""),
-    `Tampas: ${cfg.tampaA && cfg.tampaB ? "Lado A e Lado B" : cfg.tampaA ? "Somente Lado A" : cfg.tampaB ? "Somente Lado B" : "Sem tampas"}`,
-    ``,
+  const a = cfg.ladoA;
+  const b = cfg.ladoB;
+  ultimoResumoTexto = [
+    "*ORÇAMENTO CALHA GALVANIZADA*",
+    `Peças: ${calc.numPecas}x de ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")} m (Total: ${cfg.comprimentoM.toFixed(2).replace(".", ",")} m)`,
+    `Lado A: ${a.abaEsqM.toFixed(2)} / ${a.paredeEsqM.toFixed(2)} / ${a.fundoM.toFixed(2)} / ${a.paredeDirM.toFixed(2)} / ${a.abaDirM.toFixed(2)} m`,
+    `Lado B: ${b.abaEsqM.toFixed(2)} / ${b.paredeEsqM.toFixed(2)} / ${b.fundoM.toFixed(2)} / ${b.paredeDirM.toFixed(2)} / ${b.abaDirM.toFixed(2)} m`,
+    "",
     ...calc.itens.map(
       (i) => `• [${i.codigo}] ${i.desc}: ${i.qtd.toFixed(i.un === "MT" ? 2 : 0).replace(".", ",")} ${i.un} — ${formatarBRL(i.total)}`
     ),
-    ``,
-    `Frete: ${formatarBRL(calc.freteValor)}`,
+    "",
+    `Frete: ${formatarBRL(cfg.freteValor)}`,
     `*Total Estimado: ${formatarBRL(calc.totalGeral)}*`
-  ];
-  ultimoResumoTexto = linhasTexto.join("
+  ].join("
 ");
 
   reconstruir3D(cfg, calc);
 }
 
 function exportarPNG() {
-  // Garante frame atualizado
+  if (!webglOk) return;
   renderer.render(scene, camera);
   desenharOverlay2D();
 
@@ -776,7 +682,6 @@ function exportarPNG() {
   finalCanvas.height = threeCanvas.height;
   const fctx = finalCanvas.getContext("2d");
 
-  // Fundo branco sólido + render 3D + camada de cotas 2D
   fctx.fillStyle = "#ffffff";
   fctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
   fctx.drawImage(threeCanvas, 0, 0);
@@ -788,26 +693,77 @@ function exportarPNG() {
   link.click();
 }
 
-// Eventos
-document.getElementById("btnGerar").addEventListener("click", atualizarTudo);
-document.getElementById("cmdInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") atualizarTudo();
-});
-document.getElementById("inputParaf13").addEventListener("input", atualizarTudo);
-document.getElementById("inputFrete").addEventListener("input", atualizarTudo);
-document.getElementById("btnExportar").addEventListener("click", exportarPNG);
+function copiarLadoAParaB() {
+  document.getElementById("abaEsqBM").value = document.getElementById("abaEsqAM").value;
+  document.getElementById("sentidoAbaEsqB").value = document.getElementById("sentidoAbaEsqA").value;
+  document.getElementById("esqBM").value = document.getElementById("esqAM").value;
+  document.getElementById("fundoBM").value = document.getElementById("fundoAM").value;
+  document.getElementById("dirBM").value = document.getElementById("dirAM").value;
+  document.getElementById("abaDirBM").value = document.getElementById("abaDirAM").value;
+  document.getElementById("sentidoAbaDirB").value = document.getElementById("sentidoAbaDirA").value;
+  atualizarTudo();
+}
 
-document.querySelectorAll(".preset-chip").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.getElementById("cmdInput").value = btn.dataset.cmd;
-    atualizarTudo();
-  });
+function aplicarPreset(preset) {
+  if (preset === "lafaete") {
+    document.getElementById("compM").value = "7.00";
+    document.getElementById("abaEsqAM").value = "0.00";
+    document.getElementById("sentidoAbaEsqA").value = "fora";
+    document.getElementById("esqAM").value = "0.20";
+    document.getElementById("fundoAM").value = "0.30";
+    document.getElementById("dirAM").value = "0.15";
+    document.getElementById("abaDirAM").value = "0.05";
+    document.getElementById("sentidoAbaDirA").value = "fora";
+    ["abaEsqBM", "esqBM", "fundoBM", "dirBM", "abaDirBM"].forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("sentidoAbaEsqB").value = "igual";
+    document.getElementById("sentidoAbaDirB").value = "igual";
+    document.getElementById("tampasSel").value = "AB";
+    document.getElementById("saidaDiam").value = "100";
+    document.getElementById("saidaQtd").value = "1";
+    document.getElementById("inputParaf13").value = "40";
+    document.getElementById("inputFrete").value = "10";
+  } else if (preset === "queda") {
+    document.getElementById("compM").value = "4.50";
+    document.getElementById("abaEsqAM").value = "0.05";
+    document.getElementById("sentidoAbaEsqA").value = "fora";
+    document.getElementById("esqAM").value = "0.20";
+    document.getElementById("fundoAM").value = "0.30";
+    document.getElementById("dirAM").value = "0.15";
+    document.getElementById("abaDirAM").value = "0.05";
+    document.getElementById("sentidoAbaDirA").value = "fora";
+    document.getElementById("abaEsqBM").value = "0.05";
+    document.getElementById("sentidoAbaEsqB").value = "fora";
+    document.getElementById("esqBM").value = "0.25";
+    document.getElementById("fundoBM").value = "0.30";
+    document.getElementById("dirBM").value = "0.15";
+    document.getElementById("abaDirBM").value = "0.05";
+    document.getElementById("sentidoAbaDirB").value = "fora";
+    document.getElementById("tampasSel").value = "A";
+    document.getElementById("saidaDiam").value = "100";
+    document.getElementById("saidaQtd").value = "1";
+  }
+  atualizarTudo();
+}
+
+document.getElementById("btnAtualizar").addEventListener("click", atualizarTudo);
+document.getElementById("btnExportar").addEventListener("click", exportarPNG);
+document.getElementById("btnCopiarLadoA").addEventListener("click", copiarLadoAParaB);
+document.getElementById("btnPresetLafaete").addEventListener("click", () => aplicarPreset("lafaete"));
+document.getElementById("btnPresetQueda").addEventListener("click", () => aplicarPreset("queda"));
+
+[
+  "compM", "abaEsqAM", "sentidoAbaEsqA", "esqAM", "fundoAM", "dirAM", "abaDirAM", "sentidoAbaDirA",
+  "abaEsqBM", "sentidoAbaEsqB", "esqBM", "fundoBM", "dirBM", "abaDirBM", "sentidoAbaDirB",
+  "tampasSel", "saidaDiam", "saidaQtd", "inputParaf13", "inputFrete"
+].forEach((id) => {
+  document.getElementById(id).addEventListener("change", atualizarTudo);
 });
 
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const cmd = parseComando(document.getElementById("cmdInput").value);
-    const calc = calcularProjeto(cmd, 0, 0);
+    const calc = calcularProjeto(lerCampos());
     ajustarCamera(btn.dataset.view, calc.comprimentoPecaM);
   });
 });
@@ -824,7 +780,6 @@ document.getElementById("btnCopiarTexto").addEventListener("click", async () => 
   }
 });
 
-// Inicialização
 redimensionar();
 atualizarTudo();
 animar();

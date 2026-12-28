@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerador 3D de Calhas e Orçamento — Ferrominas</title>
+  <title>Calha3D — Gerador e Orçamento (Ferrominas)</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -18,46 +18,168 @@
   <header class="topbar">
     <div class="brand">
       <h1>Calha3D — Gerador &amp; Orçamento</h1>
-      <span class="badge">Bobina Galvanizada &bull; Dobradeira 6m</span>
+      <span class="badge">Medidas em metros &bull; Dobradeira 6m</span>
     </div>
-    <div class="command-bar">
-      <input
-        type="text"
-        id="cmdInput"
-        value="7m | 20-30-15-5 | tampas:AB | saida:1x100"
-        placeholder="Ex: 7m | 20-30-15-5 | tampas:AB | saida:1x100"
-        aria-label="Comando da calha"
-      />
-      <button id="btnGerar" class="btn primary">Atualizar 3D</button>
-      <button id="btnExportar" class="btn success">Exportar PNG</button>
+    <div class="top-actions">
+      <button type="button" id="btnPresetLafaete" class="btn small">Exemplo 7m (Lafaete)</button>
+      <button type="button" id="btnPresetQueda" class="btn small">Exemplo com queda (Lado B)</button>
+      <button type="button" id="btnCopiarLadoA" class="btn small">Copiar Lado A &rarr; B</button>
+      <button type="button" id="btnAtualizar" class="btn primary">Atualizar 3D</button>
+      <button type="button" id="btnExportar" class="btn success">Exportar PNG</button>
     </div>
   </header>
 
-  <section class="presets-bar">
-    <span class="presets-label">Exemplos rápidos:</span>
-    <button class="preset-chip" data-cmd="7m | 20-30-15-5 | tampas:AB | saida:1x100">
-      Modelo Lafaete (7m, tampas AB, 1x100)
-    </button>
-    <button class="preset-chip" data-cmd="4.5m | 20-30-15-5 | queda:25 | tampas:A | saida:1x100">
-      Com queda (20&rarr;25cm, tampa A)
-    </button>
-    <button class="preset-chip" data-cmd="9m | 15-25-15-5d | tampas:AB | saida:2x100">
-      9m (2 peças, aba p/ dentro, 2x100)
-    </button>
-    <button class="preset-chip" data-cmd="5m | 15-25-15 | semtampa | saida:1x75">
-      Aberta sem tampa (5m, 1x75)
-    </button>
+  <section class="form-panel">
+    <div class="section-title">Comprimento e configuração geral</div>
+    <div class="form-grid">
+      <label class="field">
+        <span>Comprimento total (m)</span>
+        <input type="number" id="compM" step="0.05" min="0.2" value="7.00" placeholder="Ex: 7.00" />
+        <small>Comprimento útil da calha</small>
+      </label>
+
+      <label class="field">
+        <span>Tampas</span>
+        <select id="tampasSel">
+          <option value="AB" selected>Lado A e Lado B</option>
+          <option value="A">Somente Lado A</option>
+          <option value="B">Somente Lado B</option>
+          <option value="N">Sem tampa (aberta)</option>
+        </select>
+        <small>Inclui PU 40 automático</small>
+      </label>
+
+      <label class="field">
+        <span>Saída de escoamento</span>
+        <select id="saidaDiam">
+          <option value="0">Sem saída</option>
+          <option value="75">Luva 75mm (4 paraf.)</option>
+          <option value="100" selected>Luva 100mm (4 paraf.)</option>
+          <option value="150">Luva 150mm (10 paraf.)</option>
+        </select>
+        <small>Diâmetro da luva</small>
+      </label>
+
+      <label class="field">
+        <span>Qtd. de saídas</span>
+        <input type="number" id="saidaQtd" step="1" min="0" max="10" value="1" placeholder="Ex: 1" />
+        <small>Quantidade de luvas</small>
+      </label>
+    </div>
+
+    <div class="section-title">Perfil Lado A (inicial)</div>
+    <div class="form-grid">
+      <label class="field">
+        <span>Aba Esq. Lado A (m)</span>
+        <input type="number" id="abaEsqAM" step="0.01" min="0" value="0.00" placeholder="Ex: 0.05" />
+        <small>0 se não tiver aba esquerda</small>
+      </label>
+
+      <label class="field">
+        <span>Sentido Aba Esq. A</span>
+        <select id="sentidoAbaEsqA">
+          <option value="fora" selected>Para fora</option>
+          <option value="dentro">Para dentro</option>
+        </select>
+        <small>Dobra antes da parede esq.</small>
+      </label>
+
+      <label class="field">
+        <span>Parede Esq. Lado A (m)</span>
+        <input type="number" id="esqAM" step="0.01" min="0.01" value="0.20" placeholder="Ex: 0.20" />
+        <small>Altura parede esquerda A</small>
+      </label>
+
+      <label class="field">
+        <span>Fundo Lado A (m)</span>
+        <input type="number" id="fundoAM" step="0.01" min="0.05" value="0.30" placeholder="Ex: 0.30" />
+        <small>Largura do fundo A</small>
+      </label>
+
+      <label class="field">
+        <span>Parede Dir. Lado A (m)</span>
+        <input type="number" id="dirAM" step="0.01" min="0.01" value="0.15" placeholder="Ex: 0.15" />
+        <small>Altura parede direita A</small>
+      </label>
+
+      <label class="field">
+        <span>Aba Dir. Lado A (m)</span>
+        <input type="number" id="abaDirAM" step="0.01" min="0" value="0.05" placeholder="Ex: 0.05" />
+        <small>0 se não tiver aba direita</small>
+      </label>
+
+      <label class="field">
+        <span>Sentido Aba Dir. A</span>
+        <select id="sentidoAbaDirA">
+          <option value="fora" selected>Para fora</option>
+          <option value="dentro">Para dentro</option>
+        </select>
+        <small>Dobra após parede dir.</small>
+      </label>
+    </div>
+
+    <div class="section-title">Perfil Lado B (final — deixe vazio para copiar do Lado A)</div>
+    <div class="form-grid">
+      <label class="field">
+        <span>Aba Esq. Lado B (m)</span>
+        <input type="number" id="abaEsqBM" step="0.01" min="0" value="" placeholder="Igual ao Lado A" />
+        <small>Opcional (ativa queda/variação)</small>
+      </label>
+
+      <label class="field">
+        <span>Sentido Aba Esq. B</span>
+        <select id="sentidoAbaEsqB">
+          <option value="igual" selected>Igual ao Lado A</option>
+          <option value="fora">Para fora</option>
+          <option value="dentro">Para dentro</option>
+        </select>
+        <small>Sentido no Lado B</small>
+      </label>
+
+      <label class="field">
+        <span>Parede Esq. Lado B (m)</span>
+        <input type="number" id="esqBM" step="0.01" min="0.01" value="" placeholder="Igual ao Lado A" />
+        <small>Se diferente, ativa R$ 14/m</small>
+      </label>
+
+      <label class="field">
+        <span>Fundo Lado B (m)</span>
+        <input type="number" id="fundoBM" step="0.01" min="0.05" value="" placeholder="Igual ao Lado A" />
+        <small>Largura final do fundo B</small>
+      </label>
+
+      <label class="field">
+        <span>Parede Dir. Lado B (m)</span>
+        <input type="number" id="dirBM" step="0.01" min="0.01" value="" placeholder="Igual ao Lado A" />
+        <small>Altura final parede dir. B</small>
+      </label>
+
+      <label class="field">
+        <span>Aba Dir. Lado B (m)</span>
+        <input type="number" id="abaDirBM" step="0.01" min="0" value="" placeholder="Igual ao Lado A" />
+        <small>Aba final direita B</small>
+      </label>
+
+      <label class="field">
+        <span>Sentido Aba Dir. B</span>
+        <select id="sentidoAbaDirB">
+          <option value="igual" selected>Igual ao Lado A</option>
+          <option value="fora">Para fora</option>
+          <option value="dentro">Para dentro</option>
+        </select>
+        <small>Sentido no Lado B</small>
+      </label>
+    </div>
   </section>
 
   <main class="workspace">
-    <!-- Painel 3D -->
     <div class="viewer-panel">
       <div class="viewer-toolbar">
         <div class="cam-buttons">
-          <button class="btn small" data-view="iso">Perspectiva</button>
-          <button class="btn small" data-view="ladoA">Perfil Lado A</button>
-          <button class="btn small" data-view="ladoB">Perfil Lado B</button>
-          <button class="btn small" data-view="top">Vista Superior</button>
+          <button type="button" class="btn small" data-view="iso">Perspectiva</button>
+          <button type="button" class="btn small" data-view="ladoA">Perfil Lado A</button>
+          <button type="button" class="btn small" data-view="ladoB">Perfil Lado B</button>
+          <button type="button" class="btn small" data-view="top">Vista Superior</button>
         </div>
         <div class="toggle-options">
           <label><input type="checkbox" id="chkCotas" checked /> Mostrar cotas</label>
@@ -68,19 +190,10 @@
       <div id="canvasWrapper" class="canvas-wrapper">
         <canvas id="threeCanvas"></canvas>
         <canvas id="overlayCanvas"></canvas>
-      </div>
-
-      <div class="syntax-help">
-        <strong>Sintaxe rápida:</strong>
-        <code>7m</code> (comprimento) &bull;
-        <code>20-30-15-5</code> (esq-fundo-dir-aba em cm; use <code>5d</code> p/ aba dentro) &bull;
-        <code>queda:25</code> (altura final da parede esq. em cm) &bull;
-        <code>tampas:AB</code> / <code>A</code> / <code>B</code> / <code>nenhuma</code> &bull;
-        <code>saida:1x100</code> (75, 100 ou 150)
+        <div id="fallbackBox" class="fallback-box hidden"></div>
       </div>
     </div>
 
-    <!-- Painel de Orçamento -->
     <aside class="quote-panel">
       <div class="quote-header">
         <h2>Resumo Técnico &amp; Orçamento</h2>
@@ -96,7 +209,7 @@
         </div>
         <div class="card">
           <span class="card-label">Desenvolvimento</span>
-          <strong id="infoDesenv">70 cm</strong>
+          <strong id="infoDesenv">0,70 m</strong>
         </div>
         <div class="card">
           <span class="card-label">Bobina + Tampas</span>
@@ -145,7 +258,7 @@
         </div>
       </div>
 
-      <button id="btnCopiarTexto" class="btn outline full">
+      <button type="button" id="btnCopiarTexto" class="btn outline full">
         Copiar resumo do orçamento (WhatsApp)
       </button>
     </aside>
