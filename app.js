@@ -21,33 +21,175 @@ window.addEventListener("DOMContentLoaded", function () {
   }
 
   // ==========================================
-  // 1. TABELA DE MATERIAIS (FERROMINAS)
+  // 1. TABELA DE MATERIAIS (CARREGADA DE tabela-precos.js)
   // ==========================================
-  const BOBINAS = [
-    { larguraM: 0.20, codigo: "001924", desc: "BOBINA GALVANIZADA 0,20 CM (#0,40) 0,6KG/MT", preco: 12.50 },
-    { larguraM: 0.25, codigo: "002716", desc: "BOBINA GALVANIZADA 0,25 CM - 0,38 (0,95 KG/MT)", preco: 13.90 },
-    { larguraM: 0.30, codigo: "002156", desc: "BOBINA GALVANIZADA 0,30 CM 0,38MM (0,9KG/MT)", preco: 16.50 },
-    { larguraM: 0.40, codigo: "001386", desc: "BOBINA GALVANIZADA 0,40CM #0,40mm (1,3 KG/MT)", preco: 22.60 },
-    { larguraM: 0.50, codigo: "002637", desc: "BOBINA GALVANIZADA 0,50 CM - 0,40 (1,50 KG)", preco: 28.20 },
-    { larguraM: 0.60, codigo: "001650", desc: "BOBINA GALVANIZADA 0,60CM # 0,40mm (1,9KG/M)", preco: 35.20 },
-    { larguraM: 0.70, codigo: "002301", desc: "BOBINA GALVANIZADA 0,70 CM 0,40 (2,66KG/MT)", preco: 39.90 },
-    { larguraM: 0.80, codigo: "002300", desc: "BOBINA GALVANIZADA 0,80CM 0,40mm (2,4KG/MT)", preco: 42.60 },
-    { larguraM: 1.00, codigo: "001703", desc: "BOBINA GALVANIZADA 1 MT 0,40 (3,1KG/MT)", preco: 52.90 },
-    { larguraM: 1.20, codigo: "033683", desc: "BOBINA GALVANIZADA 1,20 CM 0,43", preco: 59.80 }
-  ];
-
-  const SERVICOS_E_ACESSORIOS = {
-    dobraSimples: { codigo: "033479", desc: "DOBRA CALHA METRO LINEAR", preco: 12.00 },
-    dobraQueda:   { codigo: "035368", desc: "DOBRA CALHA COM QUEDA OU MAIS DE UMA DOBRA MT", preco: 14.00 },
-    pu40:         { codigo: "036074", desc: "PU 40 ARGACON CARTUCHO CINZA 400G", preco: 21.90 },
-    paraf19:      { codigo: "033574", desc: "PAR AUTO BROC 4,2X19 PB FLANGE", preco: 0.15 },
-    paraf13:      { codigo: "001676", desc: "PAR AUTO BROC 4,2X13 PONTA BROCA FLANG", preco: 0.10 },
+  const TABELA_PADRAO = {
+    bobinas: [
+      { larguraM: 0.20, codigo: "001924", desc: "BOBINA GALVANIZADA 0,20 CM (#0,40) 0,6KG/MT", preco: 12.50 },
+      { larguraM: 0.25, codigo: "002716", desc: "BOBINA GALVANIZADA 0,25 CM - 0,38 (0,95 KG/MT)", preco: 13.90 },
+      { larguraM: 0.30, codigo: "002156", desc: "BOBINA GALVANIZADA 0,30 CM 0,38MM (0,9KG/MT)", preco: 16.50 },
+      { larguraM: 0.40, codigo: "001386", desc: "BOBINA GALVANIZADA 0,40CM #0,40mm (1,3 KG/MT)", preco: 22.60 },
+      { larguraM: 0.50, codigo: "002637", desc: "BOBINA GALVANIZADA 0,50 CM - 0,40 (1,50 KG)", preco: 28.20 },
+      { larguraM: 0.60, codigo: "001650", desc: "BOBINA GALVANIZADA 0,60CM # 0,40mm (1,9KG/M)", preco: 35.20 },
+      { larguraM: 0.70, codigo: "002301", desc: "BOBINA GALVANIZADA 0,70 CM 0,40 (2,66KG/MT)", preco: 39.90 },
+      { larguraM: 0.80, codigo: "002300", desc: "BOBINA GALVANIZADA 0,80CM 0,40mm (2,4KG/MT)", preco: 42.60 },
+      { larguraM: 1.00, codigo: "001703", desc: "BOBINA GALVANIZADA 1 MT 0,40 (3,1KG/MT)", preco: 52.90 },
+      { larguraM: 1.20, codigo: "033683", desc: "BOBINA GALVANIZADA 1,20 CM 0,43", preco: 59.80 }
+    ],
+    servicos: {
+      dobraSimples: { codigo: "033479", desc: "DOBRA CALHA METRO LINEAR", preco: 12.00 },
+      dobraQueda:   { codigo: "035368", desc: "DOBRA CALHA COM QUEDA OU MAIS DE UMA DOBRA MT", preco: 14.00 }
+    },
+    acessorios: {
+      pu40:    { codigo: "036074", desc: "PU 40 ARGACON CARTUCHO CINZA 400G", preco: 21.90 },
+      paraf19: { codigo: "033574", desc: "PAR AUTO BROC 4,2X19 PB FLANGE", preco: 0.15 },
+      paraf13: { codigo: "001676", desc: "PAR AUTO BROC 4,2X13 PONTA BROCA FLANG", preco: 0.10 }
+    },
     luvas: {
       75:  { codigo: "033221", desc: "AG LUVA SOLD 75MM KRONA", preco: 35.90, parafusos: 4 },
       100: { codigo: "001939", desc: "ESG LUVA 100MM KRONA/FORTLEV", preco: 9.10, parafusos: 4 },
       150: { codigo: "033565", desc: "ESG LUVA 150MM PLASTILIT", preco: 44.90, parafusos: 10 }
     }
   };
+
+  const TABELA = window.TABELA_PRECOS || TABELA_PADRAO;
+  const BOBINAS = TABELA.bobinas;
+  const SERVICOS_E_ACESSORIOS = {
+    dobraSimples: TABELA.servicos.dobraSimples,
+    dobraQueda:   TABELA.servicos.dobraQueda,
+    pu40:         TABELA.acessorios.pu40,
+    paraf19:      TABELA.acessorios.paraf19,
+    paraf13:      TABELA.acessorios.paraf13,
+    luvas:        TABELA.luvas
+  };
+
+  function formatarCM(metros) {
+    const cm = Math.round(metros * 1000) / 10;
+    const texto = Number.isInteger(cm) ? String(cm) : cm.toFixed(1).replace(".", ",");
+    return `${texto} cm`;
+  }
+
+  function formatarM(metros) {
+    return `${metros.toFixed(2).replace(".", ",")} m`;
+  }
+
+  // ==========================================
+  // LISTA CONFIGURÁVEL DE SAÍDAS POR ITEM
+  // ==========================================
+  let saidasConfig = [
+    {
+      id: 1,
+      diametro: 100,
+      montagem: "fundo",   // "fundo" | "tampa"
+      lado: "B",           // "A" | "B"
+      distanciaM: 0.25,    // distância da borda da saída até o final da calha (quando fundo)
+      deslocDir: "nenhum", // "nenhum" | "esquerda" | "direita"
+      deslocM: 0.00
+    }
+  ];
+  let proximoIdSaida = 2;
+
+  function renderizarSaidasUI() {
+    const container = document.getElementById("saidasLista");
+    if (!container) return;
+    container.innerHTML = "";
+
+    if (saidasConfig.length === 0) {
+      const vazio = document.createElement("div");
+      vazio.className = "saida-vazio";
+      vazio.textContent = "Nenhuma saída adicionada. Clique em '+ Adicionar saída' para incluir luvas.";
+      container.appendChild(vazio);
+      return;
+    }
+
+    saidasConfig.forEach((s, idx) => {
+      const row = document.createElement("div");
+      row.className = "saida-row";
+      const ehTampa = s.montagem === "tampa";
+
+      row.innerHTML = `
+        <label>
+          Diâmetro
+          <select data-idx="${idx}" data-campo="diametro">
+            <option value="75" ${s.diametro === 75 ? "selected" : ""}>75 mm</option>
+            <option value="100" ${s.diametro === 100 ? "selected" : ""}>100 mm</option>
+            <option value="150" ${s.diametro === 150 ? "selected" : ""}>150 mm</option>
+          </select>
+        </label>
+
+        <label>
+          Montagem
+          <select data-idx="${idx}" data-campo="montagem">
+            <option value="fundo" ${s.montagem === "fundo" ? "selected" : ""}>Fundo da calha</option>
+            <option value="tampa" ${s.montagem === "tampa" ? "selected" : ""}>Na tampa</option>
+          </select>
+        </label>
+
+        <label>
+          ${ehTampa ? "Tampa" : "Lado ref."}
+          <select data-idx="${idx}" data-campo="lado">
+            <option value="A" ${s.lado === "A" ? "selected" : ""}>Lado A</option>
+            <option value="B" ${s.lado === "B" ? "selected" : ""}>Lado B</option>
+          </select>
+        </label>
+
+        <label>
+          Dist. final (m)
+          <input type="number" step="0.01" min="0" value="${s.distanciaM}" ${ehTampa ? "disabled" : ""} data-idx="${idx}" data-campo="distanciaM" placeholder="Ex: 0.25" />
+        </label>
+
+        <label>
+          Desloc. horiz.
+          <select data-idx="${idx}" data-campo="deslocDir">
+            <option value="nenhum" ${s.deslocDir === "nenhum" ? "selected" : ""}>Centro</option>
+            <option value="esquerda" ${s.deslocDir === "esquerda" ? "selected" : ""}>Esquerda</option>
+            <option value="direita" ${s.deslocDir === "direita" ? "selected" : ""}>Direita</option>
+          </select>
+        </label>
+
+        <label>
+          Dist. desloc. (m)
+          <input type="number" step="0.01" min="0" value="${s.deslocM}" ${s.deslocDir === "nenhum" ? "disabled" : ""} data-idx="${idx}" data-campo="deslocM" placeholder="0.00" />
+        </label>
+
+        <button type="button" class="btn danger" data-remove="${idx}" title="Remover saída">Remover</button>
+      `;
+
+      container.appendChild(row);
+    });
+
+    container.querySelectorAll("select[data-idx], input[data-idx]").forEach((el) => {
+      el.addEventListener("change", function () {
+        const idx = parseInt(el.dataset.idx, 10);
+        const campo = el.dataset.campo;
+        const item = saidasConfig[idx];
+        if (!item) return;
+
+        if (campo === "diametro") item.diametro = parseInt(el.value, 10) || 100;
+        else if (campo === "montagem") {
+          item.montagem = el.value;
+          renderizarSaidasUI();
+        } else if (campo === "lado") item.lado = el.value;
+        else if (campo === "distanciaM") item.distanciaM = Math.max(0, parseFloat(el.value) || 0);
+        else if (campo === "deslocDir") {
+          item.deslocDir = el.value;
+          if (item.deslocDir === "nenhum") item.deslocM = 0;
+          renderizarSaidasUI();
+        } else if (campo === "deslocM") item.deslocM = Math.max(0, parseFloat(el.value) || 0);
+
+        atualizarTudo();
+      });
+    });
+
+    container.querySelectorAll("button[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const idx = parseInt(btn.dataset.remove, 10);
+        saidasConfig.splice(idx, 1);
+        renderizarSaidasUI();
+        atualizarTudo();
+      });
+    });
+  }
 
   function lerNumOpcional(id, fallback) {
     const el = document.getElementById(id);
@@ -87,12 +229,7 @@ window.addEventListener("DOMContentLoaded", function () {
     const tampaA = tampasSel === "AB" || tampasSel === "A";
     const tampaB = tampasSel === "AB" || tampasSel === "B";
 
-    const diam = parseInt(document.getElementById("saidaDiam").value, 10) || 0;
-    const qtdSaida = Math.max(0, parseInt(document.getElementById("saidaQtd").value, 10) || 0);
-    const saidas = diam > 0 && qtdSaida > 0 ? [{ qtd: qtdSaida, diametro: diam }] : [];
-
     const paraf13Qtd = Math.max(0, parseInt(document.getElementById("inputParaf13").value, 10) || 0);
-    const freteValor = Math.max(0, parseFloat(document.getElementById("inputFrete").value) || 0);
 
     return {
       comprimentoM,
@@ -106,7 +243,10 @@ window.addEventListener("DOMContentLoaded", function () {
         paredeEsqM: paredeEsqBM, fundoM: fundoBM, paredeDirM: paredeDirBM,
         abaDirM: abaDirBM, sentidoDir: sentidoAbaDirB
       },
-      tampaA, tampaB, saidas, paraf13Qtd, freteValor
+      tampaA,
+      tampaB,
+      saidas: saidasConfig.map((s) => ({ ...s })),
+      paraf13Qtd
     };
   }
 
@@ -131,21 +271,20 @@ window.addEventListener("DOMContentLoaded", function () {
     const bobinaEscolhida =
       bobinaExata || BOBINAS.find((bob) => bob.larguraM >= desenvolvimentoM) || BOBINAS[BOBINAS.length - 1];
 
+    // Cada tampa usa apenas a altura da maior parede do respectivo lado (sem dobrar e sem somar transpasse)
     const alturaTampaAM = cfg.tampaA ? Math.max(a.paredeEsqM, a.paredeDirM) : 0;
     const alturaTampaBM = cfg.tampaB ? Math.max(b.paredeEsqM, b.paredeDirM) : 0;
     const somaTampasM = alturaTampaAM + alturaTampaBM;
 
     let numPecas = 1;
     while (true) {
-      const transpassesM = (numPecas - 1) * 0.10;
-      const totalDobradoM = cfg.comprimentoM + somaTampasM + transpassesM;
+      const totalDobradoM = cfg.comprimentoM + somaTampasM;
       if (totalDobradoM / numPecas <= 6.0 || numPecas > 20) break;
       numPecas++;
     }
 
     const comprimentoPecaM = cfg.comprimentoM / numPecas;
-    const transpassesM = (numPecas - 1) * 0.10;
-    const metragemTotalBobina = Math.round((cfg.comprimentoM + somaTampasM + transpassesM) * 100) / 100;
+    const metragemTotalBobina = Math.round((cfg.comprimentoM + somaTampasM) * 100) / 100;
 
     const itens = [
       {
@@ -168,19 +307,29 @@ window.addEventListener("DOMContentLoaded", function () {
       total: metragemTotalBobina * servicoDobra.preco
     });
 
+    const contagemLuvas = {};
     let totalParaf19 = 0;
     cfg.saidas.forEach((s) => {
       const luva = SERVICOS_E_ACESSORIOS.luvas[s.diametro];
-      if (luva && s.qtd > 0) {
+      if (luva) {
+        contagemLuvas[s.diametro] = (contagemLuvas[s.diametro] || 0) + 1;
+        totalParaf19 += luva.parafusos;
+      }
+    });
+
+    Object.keys(contagemLuvas).forEach((diamKey) => {
+      const diam = parseInt(diamKey, 10);
+      const qtd = contagemLuvas[diamKey];
+      const luva = SERVICOS_E_ACESSORIOS.luvas[diam];
+      if (luva && qtd > 0) {
         itens.push({
           codigo: luva.codigo,
           desc: luva.desc,
-          qtd: s.qtd,
+          qtd,
           un: "UN",
           unit: luva.preco,
-          total: s.qtd * luva.preco
+          total: qtd * luva.preco
         });
-        totalParaf19 += s.qtd * luva.parafusos;
       }
     });
 
@@ -217,20 +366,31 @@ window.addEventListener("DOMContentLoaded", function () {
       });
     }
 
-    const subtotalProdutos = itens.reduce((acc, item) => acc + item.total, 0);
-    const totalGeral = subtotalProdutos + cfg.freteValor;
+    const totalGeral = itens.reduce((acc, item) => acc + item.total, 0);
 
     let alerta = null;
     if (desenvolvimentoM > 1.20) {
-      alerta = `Soma das dobras ${desenvolvimentoM.toFixed(2).replace(".", ",")} m acima da bobina máxima (1,20 m).`;
+      alerta = `Desenvolvimento ${formatarCM(desenvolvimentoM)} acima da bobina máxima (${formatarCM(1.20)}).`;
     } else if (!bobinaExata) {
-      alerta = `Soma das dobras = ${desenvolvimentoM.toFixed(2).replace(".", ",")} m. Selecionada bobina de ${bobinaEscolhida.larguraM.toFixed(2).replace(".", ",")} m.`;
+      alerta = `Desenvolvimento ${formatarCM(desenvolvimentoM)}. Selecionada bobina de ${formatarCM(bobinaEscolhida.larguraM)}.`;
     }
 
     return {
       temQueda, desenvolvimentoM, bobinaExata: Boolean(bobinaExata), bobinaEscolhida,
-      numPecas, comprimentoPecaM, metragemTotalBobina, itens, subtotalProdutos, totalGeral, alerta
+      numPecas, comprimentoPecaM, metragemTotalBobina, itens, totalGeral, alerta
     };
+  }
+
+  function descreverSaida(s) {
+    const deslocTexto =
+      s.deslocDir === "nenhum" || s.deslocM <= 0
+        ? "centro"
+        : `${formatarCM(s.deslocM)} p/ ${s.deslocDir}`;
+
+    if (s.montagem === "tampa") {
+      return `Luva Ø${s.diametro} mm — na tampa do Lado ${s.lado} (${deslocTexto})`;
+    }
+    return `Luva Ø${s.diametro} mm — fundo, ${formatarM(s.distanciaM)} do final do Lado ${s.lado} (${deslocTexto})`;
   }
 
   // ==========================================
@@ -244,6 +404,7 @@ window.addEventListener("DOMContentLoaded", function () {
   let calhaGroup = null, matChapa = null, matLuva = null;
   let ancorasCotas = [];
   let modoVistaAtual = "iso";
+  let zoomFator = 1.0;
   let webglOk = false;
 
   if (!THREE || typeof THREE.WebGLRenderer !== "function") {
@@ -388,12 +549,31 @@ window.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function adicionarLuva(pecaGroup, diametroMm, zPos, mostrarArestas) {
+  function adicionarLuvaFundo(pecaGroup, diametroMm, xPos, zPos, mostrarArestas) {
     const raio = diametroMm / 1000 / 2;
     const altura = 0.08;
     const geom = new THREE.CylinderGeometry(raio, raio, altura, 24);
     const mesh = new THREE.Mesh(geom, matLuva);
-    mesh.position.set(0, -altura / 2, zPos);
+    mesh.position.set(xPos, -altura / 2, zPos);
+    pecaGroup.add(mesh);
+    if (mostrarArestas) {
+      const line = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geom, 25),
+        new THREE.LineBasicMaterial({ color: 0x334155 })
+      );
+      line.position.copy(mesh.position);
+      pecaGroup.add(line);
+    }
+  }
+
+  function adicionarLuvaTampa(pecaGroup, diametroMm, xPos, zPos, direcaoZ, mostrarArestas) {
+    const raio = diametroMm / 1000 / 2;
+    const comprimento = 0.08;
+    const geom = new THREE.CylinderGeometry(raio, raio, comprimento, 24);
+    geom.rotateX(Math.PI / 2);
+    const mesh = new THREE.Mesh(geom, matLuva);
+    // Encostada no fundo da calha (y = raio) e saindo horizontalmente pela tampa
+    mesh.position.set(xPos, raio, zPos + direcaoZ * (comprimento / 2));
     pecaGroup.add(mesh);
     if (mostrarArestas) {
       const line = new THREE.LineSegments(
@@ -420,14 +600,37 @@ window.addEventListener("DOMContentLoaded", function () {
   function ajustarCamera(vista, compPeca = 3.5, larguraTotal = 1.6) {
     if (!webglOk) return;
     const span = Math.max(compPeca, larguraTotal * 1.8);
-    const dist = Math.max(2.8, span * 1.38);
+    const dist = Math.max(2.8, span * 1.38) / zoomFator;
+    const distPerfil = Math.max(2.4, larguraTotal * 2.4) / zoomFator;
     if (controls) controls.target.set(0, 0.08, 0);
     if (vista === "iso") camera.position.set(dist * 0.68, dist * 0.62, dist * 1.05);
-    else if (vista === "ladoA") camera.position.set(0, 0.18, Math.max(2.4, larguraTotal * 2.4));
-    else if (vista === "ladoB") camera.position.set(0, 0.18, -Math.max(2.4, larguraTotal * 2.4));
+    else if (vista === "ladoA") camera.position.set(0, 0.18, distPerfil);
+    else if (vista === "ladoB") camera.position.set(0, 0.18, -distPerfil);
     else if (vista === "top") camera.position.set(0, dist * 1.35, 0.01);
     camera.lookAt(0, 0.08, 0);
     if (controls) controls.update();
+  }
+
+  function atualizarBotaoZoom() {
+    const btnReset = document.getElementById("btnZoomReset");
+    if (btnReset) btnReset.textContent = `${Math.round(zoomFator * 100)}%`;
+  }
+
+  function reaplicarVistaAtual() {
+    const cfg = lerCampos();
+    const calc = calcularProjeto(cfg);
+    const larguraTotal = calc.numPecas * (Math.max(
+      cfg.ladoA.fundoM + cfg.ladoA.abaEsqM + cfg.ladoA.abaDirM,
+      cfg.ladoB.fundoM + cfg.ladoB.abaEsqM + cfg.ladoB.abaDirM
+    ) + 0.34);
+    ajustarCamera(modoVistaAtual, calc.comprimentoPecaM, larguraTotal);
+  }
+
+  function calcularDeslocX(s, ladoRef) {
+    if (s.deslocDir === "nenhum" || s.deslocM <= 0) return 0;
+    const sinal = s.deslocDir === "esquerda" ? -1 : 1;
+    const fatorLado = ladoRef === "B" ? -1 : 1;
+    return sinal * fatorLado * s.deslocM;
   }
 
   function reconstruir3D(cfg, calc) {
@@ -445,10 +648,7 @@ window.addEventListener("DOMContentLoaded", function () {
     const espacamentoX = maxLargura + 0.34;
     const startX = -((n - 1) * espacamentoX) / 2;
 
-    const listaSaidas = [];
-    cfg.saidas.forEach((s) => {
-      for (let i = 0; i < s.qtd; i++) listaSaidas.push(s.diametro);
-    });
+    const pecasDados = [];
 
     for (let i = 0; i < n; i++) {
       const ladoIni = interpolarLado(cfg.ladoA, cfg.ladoB, i / n);
@@ -460,125 +660,147 @@ window.addEventListener("DOMContentLoaded", function () {
       if (i === 0 && cfg.tampaA) adicionarTampa(pecaGroup, pA, mostrarArestas);
       if (i === n - 1 && cfg.tampaB) adicionarTampa(pecaGroup, pB, mostrarArestas);
 
-      if (listaSaidas.length > 0) {
-        if (i === 0 && listaSaidas[0]) adicionarLuva(pecaGroup, listaSaidas[0], zA - Math.min(0.25, compPeca * 0.2), mostrarArestas);
-        if (i === n - 1 && listaSaidas.length > 1) adicionarLuva(pecaGroup, listaSaidas[1], zB + Math.min(0.25, compPeca * 0.2), mostrarArestas);
-      }
-
       calhaGroup.add(pecaGroup);
+      pecasDados.push({ pecaGroup, pA, pB, zA, zB, xOff, ladoIni, ladoFim });
 
-      // Cota de comprimento útil partindo do meio da calha (apenas na perspectiva/topo)
+      // Cota de comprimento útil partindo do meio da calha (perspectiva e topo)
       ancorasCotas.push({
         ponto3D: new THREE.Vector3(xOff, ladoIni.fundoM * 0.15, 0),
         offset2D: { x: i === 0 ? -74 : 74, y: -26 },
-        texto: `Peça ${i + 1}: ${compPeca.toFixed(2).replace(".", ",")} m`,
+        texto: `Peça ${i + 1}: ${formatarM(compPeca)}`,
         tipo: "cota",
         vistas: ["iso", "top"]
       });
 
-      const tagA = n > 1 ? `A${i + 1}` : "A";
-      const tagB = n > 1 ? `B${i + 1}` : "B";
-      const dirSide = i === 0 ? -1 : 1;
-
-      // Na perspectiva geral ("iso"), mantemos apenas os identificadores de ponta e o comprimento útil,
-      // evitando poluição visual com todas as cotas de seção repetidas.
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff, 0, zA),
-        offset2D: { x: 0, y: 34 },
-        texto: `LADO ${tagA}${cfg.tampaA && i === 0 ? " (TAMPA)" : ""}`,
-        tipo: "lado",
-        vistas: ["iso", "ladoA", "top"]
-      });
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff, pB.hEsq, zB),
-        offset2D: { x: 0, y: -34 },
-        texto: `LADO ${tagB}${cfg.tampaB && i === n - 1 ? " (TAMPA)" : ""}`,
-        tipo: "lado",
-        vistas: ["iso", "ladoB", "top"]
-      });
-
-      // Cotas completas do Lado A (visíveis apenas na vista Lado A)
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff, 0, zA),
-        offset2D: { x: 0, y: 18 },
-        texto: `Fundo ${ladoIni.fundoM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoA"]
-      });
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff - pA.halfW, pA.hEsq / 2, zA),
-        offset2D: { x: dirSide * 86, y: 0 },
-        texto: `Esq ${ladoIni.paredeEsqM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoA"]
-      });
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff + pA.halfW, pA.hDir / 2, zA),
-        offset2D: { x: -dirSide * 86, y: 0 },
-        texto: `Dir ${ladoIni.paredeDirM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoA"]
-      });
-      if (ladoIni.abaEsqM > 0.001) {
+      // Rótulos de ponta: Lado A e Lado B com cotas limpas em cm (fundo, altura, aba)
+      if (i === 0) {
         ancorasCotas.push({
-          ponto3D: pA.pAbaEsq.clone().add(new THREE.Vector3(xOff, 0, 0)),
-          offset2D: { x: dirSide * 86, y: -24 },
-          texto: `AbE ${ladoIni.abaEsqM.toFixed(2).replace(".", ",")} m`,
+          ponto3D: new THREE.Vector3(xOff, 0, zA),
+          offset2D: { x: 0, y: 34 },
+          texto: `Lado A${cfg.tampaA ? " — Tampa" : ""}`,
+          tipo: "lado",
+          vistas: ["iso", "ladoA", "top"]
+        });
+
+        ancorasCotas.push({
+          ponto3D: new THREE.Vector3(xOff, 0, zA),
+          offset2D: { x: 0, y: 18 },
+          texto: `fundo ${formatarCM(ladoIni.fundoM)}`,
           tipo: "medida",
           vistas: ["ladoA"]
         });
-      }
-      if (ladoIni.abaDirM > 0.001) {
         ancorasCotas.push({
-          ponto3D: pA.pAbaDir.clone().add(new THREE.Vector3(xOff, 0, 0)),
-          offset2D: { x: -dirSide * 86, y: -24 },
-          texto: `AbD ${ladoIni.abaDirM.toFixed(2).replace(".", ",")} m`,
+          ponto3D: new THREE.Vector3(xOff - pA.halfW, pA.hEsq / 2, zA),
+          offset2D: { x: -92, y: 0 },
+          texto: `altura ${formatarCM(ladoIni.paredeEsqM)}`,
           tipo: "medida",
           vistas: ["ladoA"]
         });
+        ancorasCotas.push({
+          ponto3D: new THREE.Vector3(xOff + pA.halfW, pA.hDir / 2, zA),
+          offset2D: { x: 92, y: 0 },
+          texto: `altura ${formatarCM(ladoIni.paredeDirM)}`,
+          tipo: "medida",
+          vistas: ["ladoA"]
+        });
+        if (ladoIni.abaEsqM > 0.001) {
+          ancorasCotas.push({
+            ponto3D: pA.pAbaEsq.clone().add(new THREE.Vector3(xOff, 0, 0)),
+            offset2D: { x: -92, y: -24 },
+            texto: `aba ${formatarCM(ladoIni.abaEsqM)}`,
+            tipo: "medida",
+            vistas: ["ladoA"]
+          });
+        }
+        if (ladoIni.abaDirM > 0.001) {
+          ancorasCotas.push({
+            ponto3D: pA.pAbaDir.clone().add(new THREE.Vector3(xOff, 0, 0)),
+            offset2D: { x: 92, y: -24 },
+            texto: `aba ${formatarCM(ladoIni.abaDirM)}`,
+            tipo: "medida",
+            vistas: ["ladoA"]
+          });
+        }
       }
 
-      // Cotas completas do Lado B (visíveis apenas na vista Lado B)
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff, 0, zB),
-        offset2D: { x: 0, y: -18 },
-        texto: `Fundo ${ladoFim.fundoM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoB"]
-      });
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff - pB.halfW, pB.hEsq / 2, zB),
-        offset2D: { x: dirSide * 86, y: 0 },
-        texto: `Esq ${ladoFim.paredeEsqM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoB"]
-      });
-      ancorasCotas.push({
-        ponto3D: new THREE.Vector3(xOff + pB.halfW, pB.hDir / 2, zB),
-        offset2D: { x: -dirSide * 86, y: 0 },
-        texto: `Dir ${ladoFim.paredeDirM.toFixed(2).replace(".", ",")} m`,
-        tipo: "medida",
-        vistas: ["ladoB"]
-      });
-      if (ladoFim.abaEsqM > 0.001) {
+      if (i === n - 1) {
         ancorasCotas.push({
-          ponto3D: pB.pAbaEsq.clone().add(new THREE.Vector3(xOff, 0, 0)),
-          offset2D: { x: dirSide * 86, y: -24 },
-          texto: `AbE ${ladoFim.abaEsqM.toFixed(2).replace(".", ",")} m`,
+          ponto3D: new THREE.Vector3(xOff, pB.hEsq, zB),
+          offset2D: { x: 0, y: -34 },
+          texto: `Lado B${cfg.tampaB ? " — Tampa" : ""}`,
+          tipo: "lado",
+          vistas: ["iso", "ladoB", "top"]
+        });
+
+        ancorasCotas.push({
+          ponto3D: new THREE.Vector3(xOff, 0, zB),
+          offset2D: { x: 0, y: 18 },
+          texto: `fundo ${formatarCM(ladoFim.fundoM)}`,
           tipo: "medida",
           vistas: ["ladoB"]
         });
-      }
-      if (ladoFim.abaDirM > 0.001) {
         ancorasCotas.push({
-          ponto3D: pB.pAbaDir.clone().add(new THREE.Vector3(xOff, 0, 0)),
-          offset2D: { x: -dirSide * 86, y: -24 },
-          texto: `AbD ${ladoFim.abaDirM.toFixed(2).replace(".", ",")} m`,
+          ponto3D: new THREE.Vector3(xOff - pB.halfW, pB.hEsq / 2, zB),
+          offset2D: { x: 92, y: 0 },
+          texto: `altura ${formatarCM(ladoFim.paredeEsqM)}`,
           tipo: "medida",
           vistas: ["ladoB"]
         });
+        ancorasCotas.push({
+          ponto3D: new THREE.Vector3(xOff + pB.halfW, pB.hDir / 2, zB),
+          offset2D: { x: -92, y: 0 },
+          texto: `altura ${formatarCM(ladoFim.paredeDirM)}`,
+          tipo: "medida",
+          vistas: ["ladoB"]
+        });
+        if (ladoFim.abaEsqM > 0.001) {
+          ancorasCotas.push({
+            ponto3D: pB.pAbaEsq.clone().add(new THREE.Vector3(xOff, 0, 0)),
+            offset2D: { x: 92, y: -24 },
+            texto: `aba ${formatarCM(ladoFim.abaEsqM)}`,
+            tipo: "medida",
+            vistas: ["ladoB"]
+          });
+        }
+        if (ladoFim.abaDirM > 0.001) {
+          ancorasCotas.push({
+            ponto3D: pB.pAbaDir.clone().add(new THREE.Vector3(xOff, 0, 0)),
+            offset2D: { x: -92, y: -24 },
+            texto: `aba ${formatarCM(ladoFim.abaDirM)}`,
+            tipo: "medida",
+            vistas: ["ladoB"]
+          });
+        }
       }
     }
+
+    // Posiciona cada saída individualmente (fundo ou tampa)
+    cfg.saidas.forEach((s) => {
+      const dx = calcularDeslocX(s, s.lado);
+      if (s.montagem === "tampa") {
+        const ref = s.lado === "A" ? pecasDados[0] : pecasDados[n - 1];
+        if (!ref) return;
+        const zFace = s.lado === "A" ? ref.zA : ref.zB;
+        const dirZ = s.lado === "A" ? 1 : -1;
+        adicionarLuvaTampa(ref.pecaGroup, s.diametro, dx, zFace, dirZ, mostrarArestas);
+      } else {
+        const raio = s.diametro / 1000 / 2;
+        const distCentro = s.distanciaM + raio;
+        if (s.lado === "A") {
+          const idxPeca = Math.min(n - 1, Math.max(0, Math.floor(distCentro / compPeca)));
+          const localDist = distCentro - idxPeca * compPeca;
+          const ref = pecasDados[idxPeca];
+          const zPos = ref.zA - localDist;
+          adicionarLuvaFundo(ref.pecaGroup, s.diametro, dx, zPos, mostrarArestas);
+        } else {
+          const idxPeca = Math.max(0, Math.min(n - 1, n - 1 - Math.floor(distCentro / compPeca)));
+          const distDesdeFinal = distCentro - (n - 1 - idxPeca) * compPeca;
+          const ref = pecasDados[idxPeca];
+          const zPos = ref.zB + distDesdeFinal;
+          adicionarLuvaFundo(ref.pecaGroup, s.diametro, dx, zPos, mostrarArestas);
+        }
+      }
+    });
 
     const larguraTotal = n * espacamentoX;
     modoVistaAtual = "iso";
@@ -609,24 +831,11 @@ window.addEventListener("DOMContentLoaded", function () {
       let tx = sx + item.offset2D.x;
       let ty = sy + item.offset2D.y;
 
-      ctx2d.strokeStyle = "#334155";
-      ctx2d.lineWidth = 1.1;
-      ctx2d.beginPath();
-      ctx2d.moveTo(sx, sy);
-      ctx2d.lineTo(tx, ty);
-      ctx2d.stroke();
-
-      ctx2d.fillStyle = "#111827";
-      ctx2d.beginPath();
-      ctx2d.arc(sx, sy, 2.5, 0, Math.PI * 2);
-      ctx2d.fill();
-
       ctx2d.font = item.tipo === "lado" ? "bold 12px Segoe UI, sans-serif" : "600 12px Segoe UI, sans-serif";
       const metrics = ctx2d.measureText(item.texto);
       const boxW = metrics.width + 10;
       const boxH = 18;
 
-      // Evita sobreposição vertical entre etiquetas próximas na mesma vista
       let tentativas = 0;
       while (
         tentativas < 12 &&
@@ -643,13 +852,17 @@ window.addEventListener("DOMContentLoaded", function () {
       ty = Math.max(boxH / 2 + 8, Math.min(viewH - boxH / 2 - 8, ty));
       caixasUsadas.push({ x: tx, y: ty, w: boxW, h: boxH });
 
-      // Redesenha linha até o ponto ajustado
       ctx2d.strokeStyle = "#64748b";
       ctx2d.lineWidth = 1;
       ctx2d.beginPath();
       ctx2d.moveTo(sx, sy);
       ctx2d.lineTo(tx, ty);
       ctx2d.stroke();
+
+      ctx2d.fillStyle = "#111827";
+      ctx2d.beginPath();
+      ctx2d.arc(sx, sy, 2.5, 0, Math.PI * 2);
+      ctx2d.fill();
 
       ctx2d.fillStyle = item.tipo === "lado" ? "rgba(239, 246, 255, 0.96)" : "rgba(255, 255, 255, 0.96)";
       ctx2d.fillRect(tx - boxW / 2, ty - boxH / 2, boxW, boxH);
@@ -691,7 +904,7 @@ window.addEventListener("DOMContentLoaded", function () {
   }
 
   // ==========================================
-  // 3. INTERFACE E EXPORTAÇÃO PNG
+  // 3. INTERFACE E FICHA PDF PARA ASSINATURA
   // ==========================================
   let ultimoResumoTexto = "";
 
@@ -704,21 +917,21 @@ window.addEventListener("DOMContentLoaded", function () {
     const calc = calcularProjeto(cfg);
 
     document.getElementById("infoPecas").textContent =
-      `${calc.numPecas}x ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")} m`;
+      `${calc.numPecas}x ${formatarM(calc.comprimentoPecaM)}`;
     document.getElementById("infoDesenv").textContent =
-      `${calc.desenvolvimentoM.toFixed(2).replace(".", ",")} m`;
+      formatarCM(calc.desenvolvimentoM);
     document.getElementById("infoMetragem").textContent =
-      `${calc.metragemTotalBobina.toFixed(2).replace(".", ",")} m`;
+      formatarM(calc.metragemTotalBobina);
 
     const statusBadge = document.getElementById("statusBadge");
     const alertBox = document.getElementById("alertBox");
     if (calc.alerta) {
-      statusBadge.textContent = "Atenção na medida";
+      statusBadge.textContent = "Atenção na bobina";
       statusBadge.className = "status-warn";
       alertBox.textContent = calc.alerta;
       alertBox.classList.remove("hidden");
     } else {
-      statusBadge.textContent = `Bobina ${calc.bobinaEscolhida.larguraM.toFixed(2).replace(".", ",")} m OK`;
+      statusBadge.textContent = `Bobina ${formatarCM(calc.bobinaEscolhida.larguraM)} OK`;
       statusBadge.className = "status-ok";
       alertBox.classList.add("hidden");
     }
@@ -737,92 +950,56 @@ window.addEventListener("DOMContentLoaded", function () {
       tbody.appendChild(tr);
     });
 
-    document.getElementById("subtotalProdutos").textContent = formatarBRL(calc.subtotalProdutos);
-    document.getElementById("valorFrete").textContent = formatarBRL(cfg.freteValor);
     document.getElementById("totalGeral").textContent = formatarBRL(calc.totalGeral);
 
     const a = cfg.ladoA;
     const b = cfg.ladoB;
+    const linhasSaidas = cfg.saidas.length > 0
+      ? cfg.saidas.map((s) => `• ${descreverSaida(s)}`)
+      : ["• Sem saídas"];
+
     ultimoResumoTexto = [
       "*ORÇAMENTO CALHA GALVANIZADA*",
-      `Peças: ${calc.numPecas}x de ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")} m (Total: ${cfg.comprimentoM.toFixed(2).replace(".", ",")} m)`,
-      `Lado A: ${a.abaEsqM.toFixed(2)} / ${a.paredeEsqM.toFixed(2)} / ${a.fundoM.toFixed(2)} / ${a.paredeDirM.toFixed(2)} / ${a.abaDirM.toFixed(2)} m`,
-      `Lado B: ${b.abaEsqM.toFixed(2)} / ${b.paredeEsqM.toFixed(2)} / ${b.fundoM.toFixed(2)} / ${b.paredeDirM.toFixed(2)} / ${b.abaDirM.toFixed(2)} m`,
+      `Peças: ${calc.numPecas}x de ${formatarM(calc.comprimentoPecaM)} (Total: ${formatarM(cfg.comprimentoM)})`,
+      `Desenvolvimento: ${formatarCM(calc.desenvolvimentoM)} (Bobina ${formatarCM(calc.bobinaEscolhida.larguraM)})`,
+      `Lado A: aba ${formatarCM(a.abaEsqM)} (${a.sentidoEsq}) / altura ${formatarCM(a.paredeEsqM)} / fundo ${formatarCM(a.fundoM)} / altura ${formatarCM(a.paredeDirM)} / aba ${formatarCM(a.abaDirM)} (${a.sentidoDir})`,
+      `Lado B: aba ${formatarCM(b.abaEsqM)} (${b.sentidoEsq}) / altura ${formatarCM(b.paredeEsqM)} / fundo ${formatarCM(b.fundoM)} / altura ${formatarCM(b.paredeDirM)} / aba ${formatarCM(b.abaDirM)} (${b.sentidoDir})`,
+      "Saídas:",
+      ...linhasSaidas,
       "",
       ...calc.itens.map(
         (i) => `• [${i.codigo}] ${i.desc}: ${i.qtd.toFixed(i.un === "MT" ? 2 : 0).replace(".", ",")} ${i.un} — ${formatarBRL(i.total)}`
       ),
       "",
-      `Frete: ${formatarBRL(cfg.freteValor)}`,
       `*Total Estimado: ${formatarBRL(calc.totalGeral)}*`
     ].join("\n");
 
     reconstruir3D(cfg, calc);
   }
 
-  function baixarFramePNG(nomeArquivo, titulo, cfg, calc) {
+  function capturarVistaDataURL(vista, compPeca, larguraTotal) {
+    modoVistaAtual = vista;
+    ajustarCamera(vista, compPeca, larguraTotal);
     renderer.render(scene, camera);
     desenharOverlay2D();
 
-    const pad = 28;
-    const rodapeH = 74;
-    const finalCanvas = document.createElement("canvas");
-    finalCanvas.width = threeCanvas.width;
-    finalCanvas.height = threeCanvas.height + rodapeH;
-    const fctx = finalCanvas.getContext("2d");
-
-    fctx.fillStyle = "#ffffff";
-    fctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
-
-    // Cabeçalho técnico
-    fctx.fillStyle = "#0f172a";
-    fctx.font = "bold 18px Segoe UI, sans-serif";
-    fctx.fillText(titulo, pad, 24);
-
-    // Desenho 3D + cotas
-    fctx.drawImage(threeCanvas, pad, 36, finalCanvas.width - pad * 2, threeCanvas.height - 36);
-    fctx.drawImage(overlayCanvas, pad, 36, finalCanvas.width - pad * 2, threeCanvas.height - 36);
-
-    // Faixa resumo técnico para cliente e fabricação (sem poluir o desenho)
-    const yBase = threeCanvas.height + 8;
-    fctx.strokeStyle = "#cbd5e1";
-    fctx.lineWidth = 1;
-    fctx.beginPath();
-    fctx.moveTo(pad, yBase);
-    fctx.lineTo(finalCanvas.width - pad, yBase);
-    fctx.stroke();
-
-    const a = cfg.ladoA;
-    const b = cfg.ladoB;
-    const tampaTxt = [cfg.tampaA ? "Lado A" : null, cfg.tampaB ? "Lado B" : null].filter(Boolean).join(" e ") || "Sem tampas";
-    const saidaTxt = cfg.saidas.length > 0 ? cfg.saidas.map((s) => `${s.qtd}x Ø${s.diametro}mm`).join(", ") : "Sem saída";
-
-    fctx.fillStyle = "#1e293b";
-    fctx.font = "600 13px Segoe UI, sans-serif";
-    fctx.fillText(
-      `Peças: ${calc.numPecas}x ${calc.comprimentoPecaM.toFixed(2).replace(".", ",")} m (Total ${cfg.comprimentoM.toFixed(2).replace(".", ",")} m)  |  Desenvolvimento: ${calc.desenvolvimentoM.toFixed(2).replace(".", ",")} m  |  Bobina: ${calc.bobinaEscolhida.larguraM.toFixed(2).replace(".", ",")} m`,
-      pad,
-      yBase + 22
-    );
-    fctx.fillStyle = "#475569";
-    fctx.font = "12px Segoe UI, sans-serif";
-    fctx.fillText(
-      `Lado A (AbE/Esq/Fundo/Dir/AbD): ${a.abaEsqM.toFixed(2)}/${a.paredeEsqM.toFixed(2)}/${a.fundoM.toFixed(2)}/${a.paredeDirM.toFixed(2)}/${a.abaDirM.toFixed(2)} m  |  Lado B: ${b.abaEsqM.toFixed(2)}/${b.paredeEsqM.toFixed(2)}/${b.fundoM.toFixed(2)}/${b.paredeDirM.toFixed(2)}/${b.abaDirM.toFixed(2)} m  |  Tampas: ${tampaTxt}  |  Saídas: ${saidaTxt}`,
-      pad,
-      yBase + 46
-    );
-
-    const link = document.createElement("a");
-    link.download = nomeArquivo;
-    link.href = finalCanvas.toDataURL("image/png");
-    link.click();
+    const out = document.createElement("canvas");
+    out.width = threeCanvas.width;
+    out.height = threeCanvas.height;
+    const octx = out.getContext("2d");
+    octx.fillStyle = "#ffffff";
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(threeCanvas, 0, 0);
+    octx.drawImage(overlayCanvas, 0, 0);
+    return out.toDataURL("image/png");
   }
 
-  function exportarPNG() {
+  function gerarFichaPDF() {
     if (!webglOk) {
-      alert("3D não inicializado para exportar PNG.");
+      alert("3D não inicializado para gerar o PDF.");
       return;
     }
+
     const cfg = lerCampos();
     const calc = calcularProjeto(cfg);
     const larguraTotal = calc.numPecas * (Math.max(
@@ -832,31 +1009,158 @@ window.addEventListener("DOMContentLoaded", function () {
 
     const estadoPrevio = {
       pos: camera.position.clone(),
-      target: controls ? controls.target.clone() : new THREE.Vector3(0, 0.08, 0)
+      target: controls ? controls.target.clone() : new THREE.Vector3(0, 0.08, 0),
+      vista: modoVistaAtual
     };
 
-    const vistas = [
-      { vista: "iso",   sufixo: "perspectiva", titulo: "Calha3D — Perspectiva Geral" },
-      { vista: "ladoA", sufixo: "lado-a",      titulo: "Calha3D — Medidas Lado A (Inicial)" },
-      { vista: "ladoB", sufixo: "lado-b",      titulo: "Calha3D — Medidas Lado B (Final)" }
-    ];
+    const imgIso = capturarVistaDataURL("iso", calc.comprimentoPecaM, larguraTotal);
+    const imgLadoA = capturarVistaDataURL("ladoA", calc.comprimentoPecaM, larguraTotal);
+    const imgLadoB = capturarVistaDataURL("ladoB", calc.comprimentoPecaM, larguraTotal);
 
-    const stamp = Date.now();
-    vistas.forEach((v, idx) => {
-      setTimeout(() => {
-        modoVistaAtual = v.vista;
-        ajustarCamera(v.vista, calc.comprimentoPecaM, larguraTotal);
-        baixarFramePNG(`calha-3d-${v.sufixo}-${stamp}.png`, v.titulo, cfg, calc);
-        if (idx === vistas.length - 1) {
-          modoVistaAtual = "iso";
-          camera.position.copy(estadoPrevio.pos);
-          if (controls) {
-            controls.target.copy(estadoPrevio.target);
-            controls.update();
-          }
-        }
-      }, idx * 260);
-    });
+    // Restaura câmera na tela
+    modoVistaAtual = estadoPrevio.vista;
+    camera.position.copy(estadoPrevio.pos);
+    if (controls) {
+      controls.target.copy(estadoPrevio.target);
+      controls.update();
+    }
+
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      alert("O navegador bloqueou a janela do PDF. Permita pop-ups para este site e clique novamente.");
+      return;
+    }
+
+    popup.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calha3D — PDF para Assinatura</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #fff; color: #0f172a; font-family: "Segoe UI", Arial, sans-serif; }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6mm;
+    }
+    .view-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3mm;
+      height: 126mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .view-card h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #334155;
+      text-align: center;
+      margin-bottom: 2mm;
+      flex-shrink: 0;
+    }
+    .view-card img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: contain;
+      display: block;
+    }
+    .sig-area {
+      padding: 16mm 0 4mm;
+      display: flex;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sig-line {
+      width: 70%;
+      border-top: 1px solid #0f172a;
+      padding-top: 4px;
+      font-size: 12px;
+      text-align: center;
+    }
+    @media print {
+      .no-print { display: none; }
+    }
+    .no-print {
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .no-print button {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <span>Pré-visualização do PDF — Ajuste o zoom se precisar antes de imprimir:</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" style="background:#475569;" onclick="alterarZoomPDF(-0.15)">- Zoom</button>
+      <span id="lblZoomPDF" style="min-width:44px; text-align:center; font-weight:700;">100%</span>
+      <button type="button" style="background:#475569;" onclick="alterarZoomPDF(0.15)">+ Zoom</button>
+      <button type="button" style="background:#475569;" onclick="resetZoomPDF()">100%</button>
+      <button type="button" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="view-card">
+      <h3>Perspectiva</h3>
+      <img src="${imgIso}" alt="Perspectiva" />
+    </div>
+    <div class="view-card">
+      <h3>Perfil Lado A</h3>
+      <img src="${imgLadoA}" alt="Perfil Lado A" />
+    </div>
+    <div class="view-card">
+      <h3>Perfil Lado B</h3>
+      <img src="${imgLadoB}" alt="Perfil Lado B" />
+    </div>
+    <div class="sig-area">
+      <div class="sig-line">Assinatura do cliente</div>
+    </div>
+  </div>
+
+  <script>
+    let escalaPDF = 1.0;
+    function aplicarZoomPDF() {
+      document.querySelectorAll(".view-card img").forEach(function (img) {
+        img.style.transform = "scale(" + escalaPDF + ")";
+        img.style.transformOrigin = "center center";
+      });
+      var lbl = document.getElementById("lblZoomPDF");
+      if (lbl) lbl.textContent = Math.round(escalaPDF * 100) + "%";
+    }
+    function alterarZoomPDF(delta) {
+      escalaPDF = Math.min(2.5, Math.max(0.4, Math.round((escalaPDF + delta) * 100) / 100));
+      aplicarZoomPDF();
+    }
+    function resetZoomPDF() {
+      escalaPDF = 1.0;
+      aplicarZoomPDF();
+    }
+  <\/script>
+</body>
+</html>`);
+    popup.document.close();
   }
 
   function copiarLadoAParaB() {
@@ -871,7 +1175,7 @@ window.addEventListener("DOMContentLoaded", function () {
   }
 
   function aplicarPreset(preset) {
-    if (preset === "lafaete") {
+    if (preset === "padrao") {
       document.getElementById("compM").value = "7.00";
       document.getElementById("abaEsqAM").value = "0.00";
       document.getElementById("sentidoAbaEsqA").value = "fora";
@@ -886,10 +1190,10 @@ window.addEventListener("DOMContentLoaded", function () {
       document.getElementById("sentidoAbaEsqB").value = "igual";
       document.getElementById("sentidoAbaDirB").value = "igual";
       document.getElementById("tampasSel").value = "AB";
-      document.getElementById("saidaDiam").value = "100";
-      document.getElementById("saidaQtd").value = "1";
       document.getElementById("inputParaf13").value = "40";
-      document.getElementById("inputFrete").value = "10";
+      saidasConfig = [
+        { id: proximoIdSaida++, diametro: 100, montagem: "fundo", lado: "B", distanciaM: 0.25, deslocDir: "nenhum", deslocM: 0 }
+      ];
     } else if (preset === "queda") {
       document.getElementById("compM").value = "4.50";
       document.getElementById("abaEsqAM").value = "0.05";
@@ -907,22 +1211,38 @@ window.addEventListener("DOMContentLoaded", function () {
       document.getElementById("abaDirBM").value = "0.05";
       document.getElementById("sentidoAbaDirB").value = "fora";
       document.getElementById("tampasSel").value = "A";
-      document.getElementById("saidaDiam").value = "100";
-      document.getElementById("saidaQtd").value = "1";
+      saidasConfig = [
+        { id: proximoIdSaida++, diametro: 100, montagem: "tampa", lado: "A", distanciaM: 0, deslocDir: "direita", deslocM: 0.04 }
+      ];
     }
+    renderizarSaidasUI();
     atualizarTudo();
   }
 
+  document.getElementById("btnAddSaida").addEventListener("click", function () {
+    saidasConfig.push({
+      id: proximoIdSaida++,
+      diametro: 100,
+      montagem: "fundo",
+      lado: "B",
+      distanciaM: 0.25,
+      deslocDir: "nenhum",
+      deslocM: 0
+    });
+    renderizarSaidasUI();
+    atualizarTudo();
+  });
+
   document.getElementById("btnAtualizar").addEventListener("click", atualizarTudo);
-  document.getElementById("btnExportar").addEventListener("click", exportarPNG);
+  document.getElementById("btnExportarPDF").addEventListener("click", gerarFichaPDF);
   document.getElementById("btnCopiarLadoA").addEventListener("click", copiarLadoAParaB);
-  document.getElementById("btnPresetLafaete").addEventListener("click", () => aplicarPreset("lafaete"));
+  document.getElementById("btnPresetPadrao").addEventListener("click", () => aplicarPreset("padrao"));
   document.getElementById("btnPresetQueda").addEventListener("click", () => aplicarPreset("queda"));
 
   [
     "compM", "abaEsqAM", "sentidoAbaEsqA", "esqAM", "fundoAM", "dirAM", "abaDirAM", "sentidoAbaDirA",
     "abaEsqBM", "sentidoAbaEsqB", "esqBM", "fundoBM", "dirBM", "abaDirBM", "sentidoAbaDirB",
-    "tampasSel", "saidaDiam", "saidaQtd", "inputParaf13", "inputFrete", "chkCotas", "chkArestas"
+    "tampasSel", "inputParaf13", "chkCotas", "chkArestas"
   ].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", atualizarTudo);
@@ -930,16 +1250,38 @@ window.addEventListener("DOMContentLoaded", function () {
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const cfg = lerCampos();
-      const calc = calcularProjeto(cfg);
-      const larguraTotal = calc.numPecas * (Math.max(
-        cfg.ladoA.fundoM + cfg.ladoA.abaEsqM + cfg.ladoA.abaDirM,
-        cfg.ladoB.fundoM + cfg.ladoB.abaEsqM + cfg.ladoB.abaDirM
-      ) + 0.34);
       modoVistaAtual = btn.dataset.view;
-      ajustarCamera(btn.dataset.view, calc.comprimentoPecaM, larguraTotal);
+      reaplicarVistaAtual();
     });
   });
+
+  const btnZoomMais = document.getElementById("btnZoomMais");
+  const btnZoomMenos = document.getElementById("btnZoomMenos");
+  const btnZoomReset = document.getElementById("btnZoomReset");
+
+  if (btnZoomMais) {
+    btnZoomMais.addEventListener("click", () => {
+      zoomFator = Math.min(2.5, Math.round((zoomFator + 0.15) * 100) / 100);
+      atualizarBotaoZoom();
+      reaplicarVistaAtual();
+    });
+  }
+
+  if (btnZoomMenos) {
+    btnZoomMenos.addEventListener("click", () => {
+      zoomFator = Math.max(0.4, Math.round((zoomFator - 0.15) * 100) / 100);
+      atualizarBotaoZoom();
+      reaplicarVistaAtual();
+    });
+  }
+
+  if (btnZoomReset) {
+    btnZoomReset.addEventListener("click", () => {
+      zoomFator = 1.0;
+      atualizarBotaoZoom();
+      reaplicarVistaAtual();
+    });
+  }
 
   document.getElementById("btnCopiarTexto").addEventListener("click", async () => {
     try {
@@ -953,6 +1295,7 @@ window.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  renderizarSaidasUI();
   redimensionar();
   atualizarTudo();
   animar();

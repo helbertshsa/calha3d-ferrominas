@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calha3D — Gerador e Orçamento (Ferrominas)</title>
+  <title>Calha3D — Gerador e Orçamento</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <h1>Calha3D — Gerador &amp; Orçamento</h1>
-      <span class="badge">Medidas em metros &bull; Dobradeira 6m</span>
+      <span class="badge">Entrada em m &bull; Perfil em cm &bull; Dobradeira 6m</span>
     </div>
     <div class="top-actions">
       <button type="button" id="btnTesteJS" class="btn small">Teste JS (Alert)</button>
-      <button type="button" id="btnPresetLafaete" class="btn small">Exemplo 7m (Lafaete)</button>
+      <button type="button" id="btnPresetPadrao" class="btn small">Exemplo 7m</button>
       <button type="button" id="btnPresetQueda" class="btn small">Exemplo com queda (Lado B)</button>
       <button type="button" id="btnCopiarLadoA" class="btn small">Copiar Lado A &rarr; B</button>
       <button type="button" id="btnAtualizar" class="btn primary">Atualizar 3D</button>
-      <button type="button" id="btnExportar" class="btn success">Exportar PNG</button>
+      <button type="button" id="btnExportarPDF" class="btn success">Gerar PDF p/ Assinatura</button>
     </div>
   </header>
 
@@ -43,44 +43,41 @@
       </label>
 
       <label class="field">
-        <span>Saída de escoamento</span>
-        <select id="saidaDiam">
-          <option value="0">Sem saída</option>
-          <option value="75">Luva 75mm (4 paraf.)</option>
-          <option value="100" selected>Luva 100mm (4 paraf.)</option>
-          <option value="150">Luva 150mm (10 paraf.)</option>
-        </select>
-        <small>Diâmetro da luva</small>
-      </label>
-
-      <label class="field">
-        <span>Qtd. de saídas</span>
-        <input type="number" id="saidaQtd" step="1" min="0" max="10" value="1" placeholder="Ex: 1" />
-        <small>Quantidade de luvas</small>
+        <span>Parafusos 4,2x13</span>
+        <input type="number" id="inputParaf13" min="0" step="1" value="40" />
+        <small>Emendas e fixação de tampas</small>
       </label>
     </div>
 
-    <div class="section-title">Perfil Lado A (inicial)</div>
+    <div class="saidas-section">
+      <div class="saidas-header">
+        <div class="section-title" style="margin:0;">Saídas de escoamento (configurável por item)</div>
+        <button type="button" id="btnAddSaida" class="btn small">+ Adicionar saída</button>
+      </div>
+      <div id="saidasLista" class="saidas-lista"></div>
+    </div>
+
+    <div class="section-title">Perfil Lado A (inicial — entrada em m)</div>
     <div class="form-grid">
       <label class="field">
-        <span>Aba Esq. Lado A (m)</span>
+        <span>Aba esq. Lado A (m)</span>
         <input type="number" id="abaEsqAM" step="0.01" min="0" value="0.00" placeholder="Ex: 0.05" />
         <small>0 se não tiver aba esquerda</small>
       </label>
 
       <label class="field">
-        <span>Sentido Aba Esq. A</span>
+        <span>Sentido aba esq. A</span>
         <select id="sentidoAbaEsqA">
           <option value="fora" selected>Para fora</option>
           <option value="dentro">Para dentro</option>
         </select>
-        <small>Dobra antes da parede esq.</small>
+        <small>Dobra antes da altura esq.</small>
       </label>
 
       <label class="field">
-        <span>Parede Esq. Lado A (m)</span>
+        <span>Altura esq. Lado A (m)</span>
         <input type="number" id="esqAM" step="0.01" min="0.01" value="0.20" placeholder="Ex: 0.20" />
-        <small>Altura parede esquerda A</small>
+        <small>Altura esquerda A</small>
       </label>
 
       <label class="field">
@@ -90,37 +87,37 @@
       </label>
 
       <label class="field">
-        <span>Parede Dir. Lado A (m)</span>
+        <span>Altura dir. Lado A (m)</span>
         <input type="number" id="dirAM" step="0.01" min="0.01" value="0.15" placeholder="Ex: 0.15" />
-        <small>Altura parede direita A</small>
+        <small>Altura direita A</small>
       </label>
 
       <label class="field">
-        <span>Aba Dir. Lado A (m)</span>
+        <span>Aba dir. Lado A (m)</span>
         <input type="number" id="abaDirAM" step="0.01" min="0" value="0.05" placeholder="Ex: 0.05" />
         <small>0 se não tiver aba direita</small>
       </label>
 
       <label class="field">
-        <span>Sentido Aba Dir. A</span>
+        <span>Sentido aba dir. A</span>
         <select id="sentidoAbaDirA">
           <option value="fora" selected>Para fora</option>
           <option value="dentro">Para dentro</option>
         </select>
-        <small>Dobra após parede dir.</small>
+        <small>Dobra após altura dir.</small>
       </label>
     </div>
 
     <div class="section-title">Perfil Lado B (final — deixe vazio para copiar do Lado A)</div>
     <div class="form-grid">
       <label class="field">
-        <span>Aba Esq. Lado B (m)</span>
+        <span>Aba esq. Lado B (m)</span>
         <input type="number" id="abaEsqBM" step="0.01" min="0" value="" placeholder="Igual ao Lado A" />
         <small>Opcional (ativa queda/variação)</small>
       </label>
 
       <label class="field">
-        <span>Sentido Aba Esq. B</span>
+        <span>Sentido aba esq. B</span>
         <select id="sentidoAbaEsqB">
           <option value="igual" selected>Igual ao Lado A</option>
           <option value="fora">Para fora</option>
@@ -130,7 +127,7 @@
       </label>
 
       <label class="field">
-        <span>Parede Esq. Lado B (m)</span>
+        <span>Altura esq. Lado B (m)</span>
         <input type="number" id="esqBM" step="0.01" min="0.01" value="" placeholder="Igual ao Lado A" />
         <small>Se diferente, ativa R$ 14/m</small>
       </label>
@@ -142,19 +139,19 @@
       </label>
 
       <label class="field">
-        <span>Parede Dir. Lado B (m)</span>
+        <span>Altura dir. Lado B (m)</span>
         <input type="number" id="dirBM" step="0.01" min="0.01" value="" placeholder="Igual ao Lado A" />
-        <small>Altura final parede dir. B</small>
+        <small>Altura final direita B</small>
       </label>
 
       <label class="field">
-        <span>Aba Dir. Lado B (m)</span>
+        <span>Aba dir. Lado B (m)</span>
         <input type="number" id="abaDirBM" step="0.01" min="0" value="" placeholder="Igual ao Lado A" />
         <small>Aba final direita B</small>
       </label>
 
       <label class="field">
-        <span>Sentido Aba Dir. B</span>
+        <span>Sentido aba dir. B</span>
         <select id="sentidoAbaDirB">
           <option value="igual" selected>Igual ao Lado A</option>
           <option value="fora">Para fora</option>
@@ -173,6 +170,9 @@
           <button type="button" class="btn small" data-view="ladoA">Perfil Lado A</button>
           <button type="button" class="btn small" data-view="ladoB">Perfil Lado B</button>
           <button type="button" class="btn small" data-view="top">Vista Superior</button>
+          <button type="button" id="btnZoomMais" class="btn small" title="Aproximar">+ Zoom</button>
+          <button type="button" id="btnZoomMenos" class="btn small" title="Afastar">- Zoom</button>
+          <button type="button" id="btnZoomReset" class="btn small" title="Zoom padrão">100%</button>
         </div>
         <div class="toggle-options">
           <label><input type="checkbox" id="chkCotas" checked /> Mostrar cotas</label>
@@ -202,23 +202,12 @@
         </div>
         <div class="card">
           <span class="card-label">Desenvolvimento</span>
-          <strong id="infoDesenv">0,70 m</strong>
+          <strong id="infoDesenv">70 cm</strong>
         </div>
         <div class="card">
           <span class="card-label">Bobina + Tampas</span>
-          <strong id="infoMetragem">7,50 m</strong>
+          <strong id="infoMetragem">7,40 m</strong>
         </div>
-      </div>
-
-      <div class="extra-controls">
-        <label>
-          Parafusos 4,2x13 (emendas/tampas):
-          <input type="number" id="inputParaf13" min="0" step="1" value="40" />
-        </label>
-        <label>
-          Frete (R$):
-          <input type="number" id="inputFrete" min="0" step="1" value="10" />
-        </label>
       </div>
 
       <div class="table-wrap">
@@ -237,14 +226,6 @@
       </div>
 
       <div class="totals-box">
-        <div class="total-row">
-          <span>Subtotal Produtos:</span>
-          <strong id="subtotalProdutos">R$ 0,00</strong>
-        </div>
-        <div class="total-row">
-          <span>Frete:</span>
-          <strong id="valorFrete">R$ 10,00</strong>
-        </div>
         <div class="total-row grand-total">
           <span>Total Estimado:</span>
           <strong id="totalGeral">R$ 0,00</strong>
@@ -259,6 +240,7 @@
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="tabela-precos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

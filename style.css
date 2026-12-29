@@ -41,6 +41,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .brand h1 {
@@ -122,6 +123,65 @@ body {
   color: var(--muted);
 }
 
+.saidas-section {
+  max-width: 1520px;
+  margin: 12px auto 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.saidas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.saidas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saida-row {
+  display: grid;
+  grid-template-columns: 140px 155px 125px 145px 145px 130px auto;
+  gap: 8px;
+  align-items: end;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.saida-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.saida-row input,
+.saida-row select {
+  padding: 5px 7px;
+  border: 1px solid #b8c4d4;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: #fff;
+}
+
+.saida-vazio {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 4px 2px;
+}
+
 .btn {
   padding: 8px 13px;
   border: none;
@@ -161,6 +221,18 @@ body {
 
 .btn.small:hover {
   background: #e2e8f0;
+}
+
+.btn.danger {
+  padding: 6px 9px;
+  font-size: 0.78rem;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.btn.danger:hover {
+  background: #fecaca;
 }
 
 .btn.outline {
@@ -328,28 +400,6 @@ body {
   font-size: 0.95rem;
 }
 
-.extra-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.extra-controls label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.extra-controls input {
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  font-size: 0.88rem;
-}
-
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
@@ -403,10 +453,14 @@ th:nth-child(5) {
 }
 
 .grand-total {
-  border-top: 1px solid var(--border);
-  padding-top: 6px;
   font-size: 1.05rem;
   color: var(--primary);
+}
+
+@media (max-width: 1180px) {
+  .saida-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 1040px) {
